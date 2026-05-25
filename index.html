@@ -1,0 +1,3060 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#2563EB">
+<title>FreelanceBook — 프리랜서 재무관리</title>
+<style>
+/* ================================================
+   CSS VARIABLES & RESET
+   ================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --p:#2563EB;--p50:#EFF6FF;--p100:#DBEAFE;--p700:#1D4ED8;
+  --g:#16A34A;--gbg:#F0FDF4;
+  --r:#DC2626;--rbg:#FEF2F2;
+  --w:#D97706;--wbg:#FFFBEB;
+  --pu:#7C3AED;--pubg:#F5F3FF;
+  --bg:#F3F4F8;--card:#fff;
+  --bd:#E5E7EB;--bd2:#F3F4F6;
+  --t1:#111827;--t2:#6B7280;--t3:#9CA3AF;
+  --sw:220px;
+  --r8:8px;--r12:12px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 12px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ================================================
+   LAYOUT
+   ================================================ */
+#app{display:flex;min-height:100vh}
+
+/* Sidebar */
+#sidebar{
+  width:var(--sw);min-height:100vh;background:var(--card);
+  border-right:1px solid var(--bd);position:fixed;top:0;left:0;bottom:0;
+  z-index:100;display:flex;flex-direction:column;transition:transform .28s ease;
+}
+.sb-logo{
+  padding:20px 20px 16px;border-bottom:1px solid var(--bd2);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo-icon{
+  width:32px;height:32px;background:var(--p);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sb-logo-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.sb-logo h1{font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.4px}
+.sb-logo span{font-size:10px;color:var(--t3);display:block;margin-top:1px}
+
+.sb-nav{flex:1;padding:10px 10px;overflow-y:auto}
+.sb-nav a{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;border-radius:var(--r8);cursor:pointer;
+  color:var(--t2);font-size:13px;font-weight:500;
+  transition:all .15s;margin-bottom:1px;text-decoration:none;user-select:none;
+}
+.sb-nav a:hover{background:var(--bg);color:var(--t1)}
+.sb-nav a.active{background:var(--p50);color:var(--p)}
+.sb-nav a svg{width:16px;height:16px;flex-shrink:0}
+.sb-sep{height:1px;background:var(--bd2);margin:6px 0}
+.sb-bot{padding:10px;border-top:1px solid var(--bd2)}
+.sb-bot a{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r8);
+  cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;
+  transition:all .15s;text-decoration:none;user-select:none;
+}
+.sb-bot a:hover{background:var(--bg);color:var(--t1)}
+.sb-bot a.active{background:var(--p50);color:var(--p)}
+.sb-bot a svg{width:16px;height:16px;flex-shrink:0}
+
+/* Main */
+#main{flex:1;margin-left:var(--sw);display:flex;flex-direction:column;min-height:100vh}
+
+/* Topbar */
+#topbar{
+  background:var(--card);border-bottom:1px solid var(--bd);
+  padding:0 28px;height:54px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:50;
+}
+.tb-l{display:flex;align-items:center;gap:10px}
+.ham{
+  display:none;cursor:pointer;padding:6px;border-radius:6px;
+  border:none;background:transparent;color:var(--t1);
+}
+.ham:hover{background:var(--bg)}
+.ham svg{width:20px;height:20px;display:block}
+#tb-title{font-size:14px;font-weight:600;color:var(--t1)}
+.tb-r{display:flex;align-items:center;gap:10px}
+.yr-sel{
+  padding:5px 10px;border:1px solid var(--bd);border-radius:var(--r8);
+  font-size:13px;font-family:inherit;background:var(--card);
+  cursor:pointer;outline:none;color:var(--t1);
+}
+.yr-sel:focus{border-color:var(--p)}
+.tb-bell{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;border:1px solid var(--bd);
+  background:var(--card);font-size:15px;color:var(--t2);transition:all .15s;
+}
+.tb-bell:hover{background:var(--bg)}
+
+/* Page content */
+#pc{flex:1;padding:24px 28px;max-width:1280px;width:100%}
+
+/* ================================================
+   STAT CARDS
+   ================================================ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{
+  background:var(--card);border-radius:var(--r12);border:1px solid var(--bd);
+  padding:18px 20px;box-shadow:var(--sh);
+}
+.sc .slbl{font-size:11px;color:var(--t2);font-weight:500;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.sc .sval{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-bottom:5px}
+.sc .ssub{font-size:12px;color:var(--t2)}
+.vb{color:var(--p)}.vg{color:var(--g)}.vr{color:var(--r)}.vpu{color:var(--pu)}.vw{color:var(--w)}
+
+/* ================================================
+   CARDS
+   ================================================ */
+.card{background:var(--card);border-radius:var(--r12);border:1px solid var(--bd);padding:20px;box-shadow:var(--sh)}
+.card-sm{padding:14px 16px}
+.ct{font-size:14px;font-weight:600;color:var(--t1);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct-sm{font-size:13px}
+.mb14{margin-bottom:14px}
+.mb20{margin-bottom:20px}
+
+/* ================================================
+   GRID
+   ================================================ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.g32{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+
+/* ================================================
+   BADGES
+   ================================================ */
+.bdg{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap}
+.bs{background:var(--gbg);color:var(--g)}
+.bd2{background:var(--rbg);color:var(--r)}
+.bw{background:var(--wbg);color:var(--w)}
+.bi{background:var(--p50);color:var(--p)}
+.bg{background:#F3F4F6;color:var(--t2)}
+.bp{background:var(--pubg);color:var(--pu)}
+
+/* ================================================
+   BUTTONS
+   ================================================ */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:var(--r8);font-size:13px;font-weight:500;cursor:pointer;
+  border:none;transition:all .15s;font-family:inherit;line-height:1.4;
+  white-space:nowrap;
+}
+.btn-p{background:var(--p);color:#fff}
+.btn-p:hover{background:var(--p700)}
+.btn-s{background:var(--bg);color:var(--t1);border:1px solid var(--bd)}
+.btn-s:hover{background:#E5E7EB}
+.btn-d{background:var(--rbg);color:var(--r)}
+.btn-d:hover{background:#FEE2E2}
+.btn-sm{padding:5px 10px;font-size:12px}
+.ib{
+  padding:5px;border-radius:6px;background:transparent;
+  border:none;cursor:pointer;color:var(--t2);
+  transition:all .15s;display:inline-flex;align-items:center;justify-content:center;
+}
+.ib:hover{background:var(--bg);color:var(--t1)}
+.ib.ibd:hover{background:var(--rbg);color:var(--r)}
+.ib svg{width:14px;height:14px;display:block}
+
+/* ================================================
+   TABLE
+   ================================================ */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{
+  text-align:left;padding:9px 12px;font-size:11px;font-weight:600;
+  color:var(--t2);background:#FAFAFA;border-bottom:1px solid var(--bd);
+  white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;
+}
+td{padding:11px 12px;border-bottom:1px solid var(--bd2);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+tr.row-overdue td{background:#FFF8F8}
+
+/* ================================================
+   FORMS & MODALS
+   ================================================ */
+.mo-ov{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;backdrop-filter:blur(3px);
+  animation:fadeIn .15s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.mo{
+  background:var(--card);border-radius:var(--r12);width:100%;
+  max-width:500px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+  animation:slideUp .2s ease;
+}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mo-h{padding:18px 22px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.mo-t{font-size:15px;font-weight:600}
+.mo-x{
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;border:none;background:var(--bg);
+  color:var(--t2);font-size:18px;line-height:1;transition:all .15s;
+}
+.mo-x:hover{background:#E5E7EB;color:var(--t1)}
+.mo-b{padding:18px 22px}
+.mo-f{padding:14px 22px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end}
+
+.fg{margin-bottom:14px}
+.fg:last-child{margin-bottom:0}
+.fl{display:block;font-size:12px;font-weight:500;color:var(--t1);margin-bottom:5px}
+.fc{
+  width:100%;padding:8px 11px;border:1px solid var(--bd);border-radius:var(--r8);
+  font-size:13px;font-family:inherit;color:var(--t1);background:var(--card);
+  transition:border-color .15s,box-shadow .15s;outline:none;
+}
+.fc:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--p100)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select.fc{cursor:pointer;appearance:auto}
+textarea.fc{resize:vertical;min-height:64px;line-height:1.5}
+
+/* ================================================
+   FILTER BAR
+   ================================================ */
+.fb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ft{
+  padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--bd);background:var(--card);
+  color:var(--t2);transition:all .15s;white-space:nowrap;user-select:none;
+}
+.ft:hover{border-color:var(--p);color:var(--p)}
+.ft.active{background:var(--p);border-color:var(--p);color:#fff}
+
+/* ================================================
+   PROGRESS BAR
+   ================================================ */
+.pb{height:6px;background:var(--bd2);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .4s ease}
+
+/* ================================================
+   PAGE HEADER
+   ================================================ */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.ph h2{font-size:20px;font-weight:700;color:var(--t1);letter-spacing:-.4px}
+.ph p{font-size:12px;color:var(--t2);margin-top:2px}
+.ph-l{display:flex;flex-direction:column}
+
+/* ================================================
+   SUMMARY LIST
+   ================================================ */
+.sl{list-style:none}
+.sl li{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd2);font-size:13px}
+.sl li:last-child{border-bottom:none}
+.sll{color:var(--t2);display:flex;align-items:center;gap:7px}
+.slv{font-weight:600}
+.sla{color:var(--t3);cursor:pointer;font-size:16px;margin-left:4px;line-height:1;padding:2px 4px}
+.sla:hover{color:var(--p)}
+
+/* ================================================
+   TOGGLE
+   ================================================ */
+.tog{position:relative;display:inline-block;width:34px;height:19px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tsl{position:absolute;cursor:pointer;inset:0;background:#D1D5DB;border-radius:10px;transition:.2s}
+.tsl:before{content:'';position:absolute;height:13px;width:13px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.tsl{background:var(--p)}
+input:checked+.tsl:before{transform:translateX(15px)}
+
+/* ================================================
+   PROFIT MONTH GRID
+   ================================================ */
+.pmg{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.pmc{text-align:center}
+.pmcl{font-size:11px;color:var(--t2);margin-bottom:4px}
+.pmcv{background:var(--p50);color:var(--p);border-radius:6px;padding:4px 2px;font-weight:600;font-size:11px}
+.pmcv.pme{background:var(--bd2);color:var(--t3)}
+.pmcv.pmn{background:var(--rbg);color:var(--r)}
+
+/* ================================================
+   KANBAN
+   ================================================ */
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kc{background:var(--bg);border-radius:var(--r12);padding:12px}
+.kch{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.kcard{background:var(--card);border-radius:var(--r8);padding:12px;border:1px solid var(--bd);box-shadow:var(--sh);margin-bottom:8px;transition:all .15s}
+.kcard:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+
+/* ================================================
+   INSIGHT CARDS
+   ================================================ */
+.ic{padding:14px 16px;border-radius:var(--r8);border-left:4px solid;margin-bottom:10px;background:var(--card);border-top:1px solid var(--bd);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.ic.icd{border-left-color:var(--r)}
+.ic.icw{border-left-color:var(--w)}
+.ic.ici{border-left-color:var(--p)}
+.ic.ics{border-left-color:var(--g)}
+.ic-t{font-weight:600;font-size:13px;margin-bottom:5px}
+.ic-b{font-size:12px;color:var(--t2);line-height:1.7}
+
+/* ================================================
+   TOAST
+   ================================================ */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:#1F2937;color:#fff;padding:11px 18px;
+  border-radius:var(--r8);font-size:13px;z-index:9999;
+  box-shadow:var(--sh2);transform:translateY(100px);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;
+  display:flex;align-items:center;gap:8px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.terr{background:var(--r)}
+#toast.tok{background:#059669}
+
+/* ================================================
+   FAB
+   ================================================ */
+#fab{
+  position:fixed;bottom:24px;right:24px;width:50px;height:50px;
+  background:var(--p);color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.4);
+  transition:all .2s;z-index:88;border:none;font-family:inherit;
+}
+#fab:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(37,99,235,.5)}
+#fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.5}
+#fab.hidden{display:none}
+
+/* ================================================
+   SIDEBAR OVERLAY (mobile)
+   ================================================ */
+#sov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+
+/* ================================================
+   EMPTY STATE
+   ================================================ */
+.es{text-align:center;padding:40px 20px;color:var(--t2)}
+.es svg{width:36px;height:36px;display:block;margin:0 auto 10px;opacity:.2}
+.es p{font-size:13px}
+.es .es-hint{font-size:12px;color:var(--t3);margin-top:4px}
+
+/* ================================================
+   ALERT CARD
+   ================================================ */
+.alert-card{
+  background:var(--card);border-radius:var(--r12);border:1px solid var(--bd);
+  border-left:4px solid var(--r);padding:14px 18px;margin-bottom:20px;
+  box-shadow:var(--sh);
+}
+
+/* ================================================
+   AI SUMMARY
+   ================================================ */
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-spin{
+  width:18px;height:18px;border:2px solid var(--p100);
+  border-top-color:var(--p);border-radius:50%;
+  animation:spin .7s linear infinite;flex-shrink:0;
+}
+.ai-text{font-size:13px;line-height:1.85;color:var(--t1);}
+.ai-text p{margin-bottom:10px;}
+.ai-text p:last-child{margin-bottom:0;}
+.ai-text strong{color:var(--t1);font-weight:600;}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;
+  background:var(--p50);color:var(--p);margin:2px 2px 4px 0;
+}
+
+/* ================================================
+   RESPONSIVE
+   ================================================ */
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .g32{grid-template-columns:1fr}
+  .g21{grid-template-columns:1fr}
+  .kb{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #sov.show{display:block}
+  #main{margin-left:0}
+  #topbar{padding:0 16px}
+  .ham{display:flex}
+  #pc{padding:14px 16px}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr}
+  .kb{grid-template-columns:1fr}
+  .pmg{grid-template-columns:repeat(6,1fr)}
+  .fr{grid-template-columns:1fr}
+  .ph{flex-direction:column;align-items:flex-start;gap:10px}
+  #toast{bottom:16px;right:16px;left:16px;right:16px}
+  #fab{bottom:16px;right:16px;width:44px;height:44px}
+}
+
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .sc .sval{font-size:16px}
+  th,td{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="sov" onclick="closeSB()"></div>
+
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div>
+        <h1>FreelanceBook</h1>
+        <span>프리랜서 재무관리</span>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sbnav"></nav>
+    <div class="sb-bot">
+      <a onclick="goTo('settings')" id="nav-settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        설정
+      </a>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="tb-l">
+        <button class="ham" onclick="toggleSB()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span id="tb-title">대시보드</span>
+      </div>
+      <div class="tb-r">
+        <select class="yr-sel" id="yr-sel" onchange="changeYear(+this.value)"></select>
+      </div>
+    </header>
+
+    <div id="pc"></div>
+  </main>
+</div>
+
+<!-- Modal container -->
+<div id="mct"></div>
+
+<!-- FAB -->
+<button id="fab" onclick="openFAB()" title="빠른 추가">
+  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+'use strict';
+
+/* ================================================
+   ICONS
+   ================================================ */
+const ICO = {
+  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
+  arrows: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>`,
+  repeat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  brief: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  pct: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  print: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  receipt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 2 3 6 3 20 6 22 9 20 12 22 15 20 18 22 21 20 21 6 18 2"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/></svg>`,
+  forecast: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+};
+
+
+/* ================================================
+   MONEY INPUT HELPERS
+   ================================================ */
+// 한글 단축어 지원: 330만 / 3300만 / 1억 / 1억5천만 / 3,300,000 / 3300000
+function parseMoney(v) {
+  if (typeof v === 'number') return v;
+  v = String(v||'').trim().replace(/,/g,'').replace(/\s/g,'');
+  if (!v) return 0;
+  let m;
+  if ((m = v.match(/^([\d.]+)억([\d.]+)?만?$/)))
+    return Math.round(parseFloat(m[1])*1e8 + (m[2]?parseFloat(m[2])*1e4:0));
+  if ((m = v.match(/^([\d.]+)천만$/))) return Math.round(parseFloat(m[1])*1e7);
+  if ((m = v.match(/^([\d.]+)만$/)))   return Math.round(parseFloat(m[1])*1e4);
+  if ((m = v.match(/^([\d.]+)천$/)))   return Math.round(parseFloat(m[1])*1e3);
+  return parseFloat(v)||0;
+}
+
+function miBlur(el) {
+  const n = parseMoney(el.value);
+  el.value = n > 0 ? n.toLocaleString('ko-KR') : '';
+}
+// Generate money input HTML — oninput 필터 제거 (한글 IME 호환)
+function miHtml(id, val, ph) {
+  const display = val>0 ? val.toLocaleString('ko-KR') : '';
+  return `<input class="fc mi" id="${id}" type="text"
+    value="${display}" placeholder="${ph||'0'}"
+    onblur="miBlur(this)">
+    <div style="font-size:10px;color:var(--t3);margin-top:3px;">단축: 330만 → 3,300,000 · 1억5천 → 150,000,000</div>`;
+}
+
+
+/* ================================================
+   CUSTOM CATEGORY HELPERS
+   ================================================ */
+// 기본 + 커스텀 카테고리 합쳐서 반환
+function getCats(type) {
+  const defaults = type==='income' ? ICATS
+    : type==='fixed' ? FCATS
+    : [...ECATS,'식비(개인)','의류/쇼핑','의료/건강','교통(개인)','여가/취미','기타(개인)'];
+  const custom = (D.customCats?.[type] || []);
+  return [...new Set([...defaults, ...custom])];
+}
+
+// 카테고리 select + 직접입력 입력창 HTML 생성
+function catSelectHtml(selId, type, currentVal) {
+  const cats = getCats(type);
+  const isCustom = currentVal && !cats.includes(currentVal);
+  const options = cats.map(c =>
+    `<option value="${ESC(c)}" ${currentVal===c?'selected':''}>${ESC(c)}</option>`
+  ).join('');
+  return `
+    <select class="fc" id="${selId}" onchange="onCatChange('${selId}')">
+      ${options}
+      ${isCustom ? `<option value="${ESC(currentVal)}" selected>✏️ ${ESC(currentVal)}</option>` : ''}
+      <option value="__new__">＋ 직접 입력</option>
+    </select>
+    <div id="${selId}-custom-wrap" style="margin-top:6px;${isCustom?'':'display:none'}">
+      <div style="display:flex;gap:6px;">
+        <input class="fc" id="${selId}-custom" type="text" placeholder="새 카테고리 이름"
+          maxlength="24" value="${isCustom?ESC(currentVal):''}"
+          style="flex:1;" oninput="previewCat('${selId}')">
+        <button class="btn btn-s btn-sm" type="button" onclick="addCustomCat('${selId}','${type}')">추가</button>
+      </div>
+      <div style="font-size:11px;color:var(--t3);margin-top:3px;">입력 후 '추가'를 누르면 목록에 저장됩니다.</div>
+    </div>`;
+}
+
+function onCatChange(selId) {
+  const sel = document.getElementById(selId);
+  const wrap = document.getElementById(selId+'-custom-wrap');
+  if (!wrap) return;
+  if (sel?.value === '__new__') {
+    wrap.style.display = '';
+    document.getElementById(selId+'-custom')?.focus();
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function previewCat(selId) {
+  // nothing needed - just show as user types
+}
+
+function addCustomCat(selId, type) {
+  const inp = document.getElementById(selId+'-custom');
+  const name = inp?.value.trim();
+  if (!name) { showToast('카테고리 이름을 입력해주세요','err'); return; }
+  if (!D.customCats) D.customCats = {expense:[],income:[],fixed:[]};
+  if (!Array.isArray(D.customCats[type])) D.customCats[type] = [];
+  if (!D.customCats[type].includes(name)) {
+    D.customCats[type].push(name);
+    saveD();
+  }
+  // Rebuild the select and select the new option
+  const sel = document.getElementById(selId);
+  if (sel) {
+    // Insert before __new__
+    const newOpt = document.createElement('option');
+    newOpt.value = name; newOpt.textContent = name; newOpt.selected = true;
+    sel.insertBefore(newOpt, sel.querySelector('option[value="__new__"]'));
+    sel.value = name;
+  }
+  const wrap = document.getElementById(selId+'-custom-wrap');
+  if (wrap) wrap.style.display = 'none';
+  showToast(`'${name}' 카테고리가 추가됐습니다 ✓`);
+}
+
+// 저장 시 카테고리 값 읽기 (직접입력 처리 포함)
+function getSelectedCat(selId, type) {
+  const sel = document.getElementById(selId);
+  if (sel?.value === '__new__') {
+    // 아직 추가 버튼 안 눌렀을 때 입력값 그대로 사용
+    const inp = document.getElementById(selId+'-custom');
+    const name = inp?.value.trim();
+    if (name) {
+      if (!D.customCats) D.customCats = {expense:[],income:[],fixed:[]};
+      if (!D.customCats[type].includes(name)) D.customCats[type].push(name);
+      saveD();
+      return name;
+    }
+    return getCats(type)[0]; // fallback
+  }
+  return sel?.value || '';
+}
+
+/* ================================================
+   CONSTANTS
+   ================================================ */
+const PAGES = [
+  {id:'dashboard', label:'대시보드',    icon:'grid'},
+  {id:'transactions', label:'수입/지출',   icon:'arrows'},
+  {id:'fixedcosts',   label:'고정비',     icon:'repeat'},
+  {id:'projects',     label:'프로젝트',   icon:'brief'},
+  {id:'invoices',     label:'인보이스',   icon:'file'},
+  {id:'tax',          label:'세금 적립',  icon:'pct'},
+  {id:'clients',      label:'클라이언트',  icon:'users'},
+];
+
+const PAGE_TITLES = {
+  dashboard:'대시보드', transactions:'수입/지출 내역', fixedcosts:'고정비 관리',
+  projects:'프로젝트', invoices:'인보이스 & 미수금', tax:'세금 적립',
+  clients:'클라이언트 관리', settings:'설정',
+};
+
+const ECATS = ['소프트웨어/구독','장비/하드웨어','통신비','사무용품','교육/자기계발','마케팅/홍보','세무/법무','서버/도메인','교통/출장','식비(업무)','작업실/사무실','기타'];
+const ICATS = ['개발','디자인','기획/컨설팅','강의/교육','콘텐츠 제작','번역/교정','영상/사진','기타'];
+const FCATS = ['소프트웨어/구독','통신비','작업실/임차','보험','세무/법무','서버/도메인','마케팅','기타'];
+
+const PSTAT = {
+  active:   {l:'진행중',  c:'bi'},
+  pending:  {l:'입금대기', c:'bw'},
+  completed:{l:'완료',    c:'bs'},
+  cancelled:{l:'취소',    c:'bg'},
+};
+const ISTAT = {
+  draft:   {l:'작성전',   c:'bg'},
+  issued:  {l:'발행완료', c:'bi'},
+  pending: {l:'입금대기', c:'bw'},
+  overdue: {l:'연체',     c:'bd2'},
+  paid:    {l:'입금완료', c:'bs'},
+};
+const TXSTAT = {
+  completed:{l:'완료',    c:'bs'},
+  pending:  {l:'입금대기', c:'bw'},
+  overdue:  {l:'연체',    c:'bd2'},
+};
+
+const CHART_COLORS = ['#2563EB','#16A34A','#D97706','#7C3AED','#DC2626','#0891B2','#EA580C','#65A30D','#DB2777','#9333EA','#0D9488','#B45309'];
+
+/* ================================================
+   DATA LAYER
+   ================================================ */
+const SK = 'fb_v1';
+
+const DEFAULT_DATA = {
+  profile: {name:'프리랜서님', taxRate:20, receiptFolderUrl:'', apiKey:''},
+  transactions: [],
+  fixedCosts: [],
+  projects: [],
+  invoices: [],
+  taxReserved: {},
+  clients: [],
+  customCats: {expense:[], income:[], fixed:[]},
+};
+
+let D = {};
+
+function loadD() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      D = {
+        profile: {...DEFAULT_DATA.profile, ...parsed.profile},
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        fixedCosts:   Array.isArray(parsed.fixedCosts)   ? parsed.fixedCosts   : [],
+        projects:     Array.isArray(parsed.projects)     ? parsed.projects     : [],
+        invoices:     Array.isArray(parsed.invoices)     ? parsed.invoices     : [],
+        taxReserved:  parsed.taxReserved && typeof parsed.taxReserved === 'object' ? parsed.taxReserved : {},
+        clients:      Array.isArray(parsed.clients) ? parsed.clients : [],
+        customCats:   parsed.customCats && typeof parsed.customCats==='object' ? {
+          expense: Array.isArray(parsed.customCats.expense) ? parsed.customCats.expense : [],
+          income:  Array.isArray(parsed.customCats.income)  ? parsed.customCats.income  : [],
+          fixed:   Array.isArray(parsed.customCats.fixed)   ? parsed.customCats.fixed   : [],
+        } : {expense:[],income:[],fixed:[]},
+      };
+    } else {
+      D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  } catch(e) {
+    D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveD() {
+  try {
+    localStorage.setItem(SK, JSON.stringify(D));
+  } catch(e) {
+    showToast('저장 실패: 브라우저 저장 공간이 부족합니다.', 'err');
+  }
+}
+
+/* ================================================
+   UTILITIES
+   ================================================ */
+const W = n => typeof n === 'number' ? '₩' + Math.abs(n).toLocaleString('ko-KR') : '—';
+const FD = s => { if (!s) return '—'; const d = new Date(s); return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')}`; };
+const FDF = s => { if (!s) return '—'; const d = new Date(s); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; };
+const GID = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const TODAY = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const YMKEY = (y,m) => `${y}-${String(m).padStart(2,'0')}`;
+const DDAY = s => {
+  if (!s) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  const d = new Date(s); d.setHours(0,0,0,0);
+  return Math.floor((d - t) / 86400000);
+};
+const ESC = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ================================================
+   STATE
+   ================================================ */
+let CUR = 'dashboard';
+let SEL_YEAR = new Date().getFullYear();
+let SEL_MONTH = null;
+let TX_FILTER = 'all';
+let INV_FILTER = 'all';
+let PROJ_VIEW = 'kanban';
+
+/* ================================================
+   CHARTS
+   ================================================ */
+const CI = {};
+function destroyChart(k) { if (CI[k]) { CI[k].destroy(); delete CI[k]; } }
+function destroyAll() { Object.keys(CI).forEach(k => destroyChart(k)); }
+
+/* ================================================
+   TOAST
+   ================================================ */
+let toastTimer;
+function showToast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.innerHTML = (type === 'err' ? '✕' : type === 'ok' ? '✓' : 'ℹ') + ' ' + msg;
+  el.className = 'toast show t' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
+}
+
+/* ================================================
+   SIDEBAR & NAVIGATION
+   ================================================ */
+function renderSidebar() {
+  document.getElementById('sbnav').innerHTML = PAGES.map(p => `
+    <a onclick="goTo('${p.id}')" id="nav-${p.id}">${ICO[p.icon]} ${p.label}</a>
+  `).join('') + `<div class="sb-sep"></div>`;
+}
+
+function updateNav() {
+  PAGES.forEach(p => {
+    const el = document.getElementById('nav-' + p.id);
+    if (el) el.className = CUR === p.id ? 'active' : '';
+  });
+  const se = document.getElementById('nav-settings');
+  if (se) se.className = CUR === 'settings' ? 'active' : '';
+  document.getElementById('tb-title').textContent = PAGE_TITLES[CUR] || CUR;
+  updateFAB();
+}
+
+function toggleSB() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sov').classList.toggle('show');
+}
+function closeSB() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sov').classList.remove('show');
+}
+
+function goTo(page) {
+  CUR = page;
+  closeSB();
+  updateNav();
+  destroyAll();
+  renderPage();
+}
+
+/* ================================================
+   YEAR SELECTOR
+   ================================================ */
+function initYearSel() {
+  const cy = new Date().getFullYear();
+  const sel = document.getElementById('yr-sel');
+  sel.innerHTML = [cy-2, cy-1, cy, cy+1].map(y =>
+    `<option value="${y}" ${y === SEL_YEAR ? 'selected' : ''}>${y}년</option>`
+  ).join('');
+}
+function changeYear(y) { SEL_YEAR = y; destroyAll(); renderPage(); }
+
+/* ================================================
+   DATA HELPERS
+   ================================================ */
+function txForYear(y)    { return D.transactions.filter(t => t.date && new Date(t.date).getFullYear() === y); }
+function txForMonth(y,m) { return D.transactions.filter(t => { if (!t.date) return false; const d = new Date(t.date); return d.getFullYear() === y && d.getMonth()+1 === m; }); }
+function incSum(txs) { return txs.filter(t => t.type === 'income').reduce((s,t) => s + (t.amount||0), 0); }
+function expSum(txs) { return txs.filter(t => t.type === 'expense').reduce((s,t) => s + (t.amount||0), 0); }
+function monthlyData(y) { return Array.from({length:12},(_,i)=>{const m=i+1,txs=txForMonth(y,m);return{m,income:incSum(txs),expense:expSum(txs)};});}
+function activeFixedTotal() { return D.fixedCosts.filter(f => f.active).reduce((s,f) => s + (f.amount||0), 0); }
+function unpaidInvTotal()   { return D.invoices.filter(i => ['pending','overdue','issued'].includes(i.status)).reduce((s,i) => s + (i.amount||0), 0); }
+function overdueInvTotal()  { return D.invoices.filter(i => i.status === 'overdue').reduce((s,i) => s + (i.amount||0), 0); }
+function projProgress(p) {
+  const rcv = D.transactions.filter(t => t.type === 'income' && t.project === p.id).reduce((s,t) => s + (t.amount||0), 0);
+  if (!p.contractAmount) return 0;
+  return Math.min(100, Math.round(rcv / p.contractAmount * 100));
+}
+
+/* ================================================
+   RENDER DISPATCHER
+   ================================================ */
+function renderPage() {
+  const pc = document.getElementById('pc');
+  if (!pc) return;
+  pc.innerHTML = '';
+  switch(CUR) {
+    case 'dashboard':    renderDashboard();    break;
+    case 'transactions': renderTransactions(); break;
+    case 'fixedcosts':   renderFixedCosts();   break;
+    case 'projects':     renderProjects();     break;
+    case 'invoices':     renderInvoices();     break;
+    case 'tax':          renderTax();          break;
+    case 'clients':      renderClients();      break;
+    case 'settings':     renderSettings();     break;
+    default:             renderDashboard();
+  }
+}
+
+/* ================================================
+   DASHBOARD
+   ================================================ */
+function renderDashboard() {
+  const now = new Date(), cm = now.getMonth()+1;
+  const ytxs = txForYear(SEL_YEAR);
+  const mtxs = txForMonth(SEL_YEAR, cm);
+  const md   = monthlyData(SEL_YEAR);
+
+  const totalInc = incSum(ytxs), totalExp = expSum(ytxs);
+  const net = totalInc - totalExp;
+  const pr  = totalInc > 0 ? Math.round(net/totalInc*100) : 0;
+
+  const mInc = incSum(mtxs), mExp = expSum(mtxs), mNet = mInc - mExp;
+  const fixedTotal = activeFixedTotal();
+  const taxRate = D.profile.taxRate || 20;
+  const taxRec  = mNet > 0 ? Math.round(mNet * (taxRate/100)) : 0;
+  const taxRes  = D.taxReserved[YMKEY(SEL_YEAR, cm)] || 0;
+  const forecast = calcForecast();
+
+  const recent = [...ytxs].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6);
+
+  const eCatMap = {};
+  ytxs.filter(t => t.type==='expense').forEach(t => {
+    const c = t.category||'기타'; eCatMap[c] = (eCatMap[c]||0) + (t.amount||0);
+  });
+
+  // 프로젝트별 수입 합계 (연간)
+  const prjList = D.projects.map(p => ({
+    name: p.name,
+    status: p.status,
+    contract: p.contractAmount||0,
+    earned: ytxs.filter(t=>t.type==='income'&&t.project===p.id).reduce((s,t)=>s+(t.amount||0),0),
+  })).filter(p=>p.earned>0||p.contract>0).sort((a,b)=>b.earned-a.earned).slice(0,7);
+  const totalPrjEarned = prjList.reduce((s,p)=>s+p.earned, 0) || 1;
+
+  const activePrj = D.projects.filter(p => ['active','pending'].includes(p.status)).slice(0,4);
+
+  const overdueInvs = D.invoices.filter(i => i.status==='overdue').slice(0,3);
+  const urgentInvs  = D.invoices.filter(i => {
+    if (!['pending','issued'].includes(i.status)) return false;
+    const dd = DDAY(i.dueDate); return dd !== null && dd <= 5 && dd >= 0;
+  }).slice(0,2);
+
+  const profitByMonth = md.map(m => {
+    if (!m.income) return null;
+    return Math.round((m.income - m.expense) / m.income * 100);
+  });
+
+  const alertHtml = (overdueInvs.length || urgentInvs.length) ? `
+    <div class="alert-card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--r);">⚠️ 오늘 확인이 필요한 항목</div>
+      ${overdueInvs.map(i=>`
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--r);display:inline-block;flex-shrink:0;"></span>
+          <span>${ESC(i.client)} <strong>${ESC(i.title)}</strong> <span class="bdg bd2">연체</span></span>
+          <span style="margin-left:auto;font-weight:600;color:var(--r);">${W(i.amount)}</span>
+        </div>
+      `).join('')}
+      ${urgentInvs.map(i=>`
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--w);display:inline-block;flex-shrink:0;"></span>
+          <span>${ESC(i.client)} <strong>${ESC(i.title)}</strong> — D-${DDAY(i.dueDate)}</span>
+          <span style="margin-left:auto;font-weight:600;">${W(i.amount)}</span>
+        </div>
+      `).join('')}
+    </div>` : '';
+
+  const statCards = `
+    <div class="stat-grid mb20">
+      <div class="sc">
+        <div class="slbl">올해 총 금액</div>
+        <div class="sval vb">${W(totalInc)}</div>
+        <div class="ssub">수입 − 지출</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">총 수입</div>
+        <div class="sval vg">${W(totalInc)}</div>
+        <div class="ssub" style="color:var(--g);">+수입 합계</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">총 지출 (업무)</div>
+        <div class="sval vr">${W(totalExp)}</div>
+        <div class="ssub" style="color:var(--r);">업무 관련 지출만</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">순수익</div>
+        <div class="sval">${W(net)}</div>
+        <div class="ssub">수익률 ${pr}%</div>
+      </div>
+    </div>`;
+
+  const trendChart = `
+    <div class="card mb20">
+      <div class="ct">
+        <span>수입 &amp; 지출 추이</span>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--t2);">
+          <span><span style="display:inline-block;width:12px;height:3px;background:var(--p);border-radius:2px;vertical-align:middle;margin-right:4px;"></span>수입</span>
+          <span><span style="display:inline-block;width:12px;height:3px;background:var(--r);border-radius:2px;vertical-align:middle;margin-right:4px;"></span>지출</span>
+        </div>
+      </div>
+      <div style="height:240px;"><canvas id="chart-trend"></canvas></div>
+    </div>`;
+
+  const recentList = recent.length === 0
+    ? `<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><p>거래 내역이 없습니다.</p><p class="es-hint">아래 + 버튼으로 추가하세요</p></div>`
+    : `<div class="tw"><table><tbody>${recent.map(t=>`
+        <tr>
+          <td style="color:var(--t2);font-size:12px;white-space:nowrap;width:60px;">${FD(t.date)}</td>
+          <td style="width:36px;"><span style="font-size:11px;font-weight:600;color:${t.type==='income'?'var(--g)':'var(--r)'};">${t.type==='income'?'수입':'지출'}</span></td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ESC(t.name||t.category||'—')}</td>
+          <td style="text-align:right;font-weight:600;color:${t.type==='income'?'var(--p)':'var(--r)'};">${t.type==='expense'?'−':''}${W(t.amount)}</td>
+        </tr>`).join('')}</tbody></table></div>`;
+
+  const donutSection = Object.keys(eCatMap).length === 0
+    ? `<div class="es"><p>지출 데이터 없음</p></div>`
+    : `<div style="height:150px;margin-bottom:10px;"><canvas id="chart-donut"></canvas></div><div id="donut-leg" style="font-size:11px;"></div>`;
+
+  // 프로젝트 도넛 차트 섹션
+  const prjDonutData = {};
+  prjList.filter(p=>p.earned>0).forEach(p => { prjDonutData[p.name] = p.earned; });
+  const prjChartSection = Object.keys(prjDonutData).length === 0
+    ? `<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><p>프로젝트 수입 데이터가 없습니다.</p><p class="es-hint">수입 내역에서 프로젝트를 연결해 주세요.</p></div>`
+    : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;">
+         <div style="height:160px;"><canvas id="chart-prj-donut"></canvas></div>
+         <div id="prj-donut-leg" style="font-size:12px;"></div>
+       </div>
+       <div style="border-top:1px solid var(--bd2);padding-top:10px;margin-top:6px;">
+         ${prjList.filter(p=>p.earned>0).map((p,i)=>`
+           <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+             <span style="width:8px;height:8px;border-radius:50%;background:${CHART_COLORS[i%CHART_COLORS.length]};flex-shrink:0;display:inline-block;"></span>
+             <span style="font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">${ESC(p.name)}</span>
+             <span class="bdg ${PSTAT[p.status]?.c||'bg'}" style="font-size:10px;">${PSTAT[p.status]?.l||''}</span>
+             <span style="font-size:12px;font-weight:600;color:var(--p);white-space:nowrap;">${W(p.earned)}</span>
+             <span style="font-size:11px;color:var(--t3);width:34px;text-align:right;flex-shrink:0;">${Math.round(p.earned/totalPrjEarned*100)}%</span>
+           </div>`).join('')}
+       </div>`;
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l">
+        <h2>안녕하세요, ${ESC(D.profile.name)}!</h2>
+        <p>${SEL_YEAR}년 ${cm}월 기준</p>
+      </div>
+    </div>
+    <div class="card mb20" id="ai-summary-card" style="border:1.5px solid var(--p100);background:linear-gradient(135deg,#EFF6FF 0%,#fff 60%);">
+      <div class="ct ct-sm" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">✨</span>
+          <span style="font-weight:600;">AI 재무 요약</span>
+          <span class="bdg bi" style="font-size:10px;">Claude</span>
+        </div>
+        <button class="btn btn-s btn-sm" onclick="fetchAISummary()" id="ai-refresh-btn">↻ 새로 분석</button>
+      </div>
+      <div id="ai-summary-body">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--t2);">
+          <div class="ai-spin"></div>
+          <span style="font-size:13px;">재무 데이터를 분석하고 있습니다...</span>
+        </div>
+      </div>
+    </div>
+    ${alertHtml}
+    ${statCards}
+    <div class="card mb20" style="background:linear-gradient(135deg,#F0FDF4 0%,#fff 70%);border-color:#BBF7D0;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <span style="font-size:15px;">${ICO.forecast}</span>
+        <span style="font-size:14px;font-weight:600;">수입 예측</span>
+        <span style="font-size:11px;color:var(--t2);">— 발행된 인보이스 + 진행 중 프로젝트 기준</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--r8);padding:14px;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">이번 달 (${cm}월) 예상 수령</div>
+          <div style="font-size:18px;font-weight:700;color:var(--g);">${W(forecast.dueThisMonth)}</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:3px;">기한 도래 인보이스</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--r8);padding:14px;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">다음 달 (${forecast.nm}월) 예상 수령</div>
+          <div style="font-size:18px;font-weight:700;color:var(--p);">${W(forecast.dueNextMonth)}</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:3px;">기한 도래 인보이스</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--r8);padding:14px;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">프로젝트 잔여 수령 예정</div>
+          <div style="font-size:18px;font-weight:700;">${W(forecast.projRemaining)}</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:3px;">진행 중 프로젝트</div>
+        </div>
+        <div style="background:${forecast.totalPending>0?'var(--wbg)':'#fff'};border:1px solid ${forecast.totalPending>0?'#FDE68A':'var(--bd)'};border-radius:var(--r8);padding:14px;cursor:pointer;" onclick="goTo('invoices')">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">전체 미수금</div>
+          <div style="font-size:18px;font-weight:700;color:${forecast.totalPending>0?'var(--w)':'var(--t2)'};">${W(forecast.totalPending)}</div>
+          <div style="font-size:11px;color:var(--p);margin-top:3px;">인보이스 확인 →</div>
+        </div>
+      </div>
+    </div>
+    ${trendChart}
+    <div class="g32 mb20">
+      <div class="card">
+        <div class="ct ct-sm"><span>최근 거래 내역</span><a onclick="goTo('transactions')" style="font-size:12px;color:var(--p);cursor:pointer;font-weight:500;">전체 보기</a></div>
+        ${recentList}
+      </div>
+      <div class="card">
+        <div class="ct ct-sm">카테고리별 지출 비율</div>
+        ${donutSection}
+      </div>
+    </div>
+    <div class="g32 mb20">
+      <div class="card">
+        <div class="ct ct-sm"><span>프로젝트별 수입 현황</span><a onclick="goTo('projects')" style="font-size:12px;color:var(--p);cursor:pointer;font-weight:500;">전체 보기</a></div>
+        ${prjChartSection}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <!-- 이번달 핵심 지표 2개 -->
+        <div class="card" style="flex:1;">
+          <div style="font-size:11px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">이번 달 (${cm}월)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div style="background:var(--p50);border-radius:var(--r8);padding:12px;">
+              <div style="font-size:11px;color:var(--p);margin-bottom:4px;">순수입</div>
+              <div style="font-size:17px;font-weight:700;color:var(--p);">${W(mNet)}</div>
+            </div>
+            <div style="background:var(--rbg);border-radius:var(--r8);padding:12px;">
+              <div style="font-size:11px;color:var(--r);margin-bottom:4px;">지출</div>
+              <div style="font-size:17px;font-weight:700;color:var(--r);">${W(mExp)}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer;" onclick="goTo('invoices')">
+              <span style="color:var(--t2);">🔒 미수금</span>
+              <span style="font-weight:600;color:${unpaidInvTotal()>0?'var(--w)':'var(--t2)'};">${W(unpaidInvTotal())} <span style="color:var(--t3);font-size:12px;">›</span></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer;" onclick="goTo('fixedcosts')">
+              <span style="color:var(--t2);">🔁 월 고정비</span>
+              <span style="font-weight:600;">${W(fixedTotal)} <span style="color:var(--t3);font-size:12px;">›</span></span>
+            </div>
+          </div>
+        </div>
+        <!-- 세금 적립 카드 -->
+        <div class="card" style="flex:1;cursor:pointer;" onclick="goTo('tax')">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:11px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.05em;">이번 달 세금 적립</span>
+            <span class="bdg ${taxRes>=taxRec&&taxRec>0?'bs':taxRec===0?'bg':'bd2'}" style="font-size:10px;">${taxRes>=taxRec&&taxRec>0?'✓ 충족':taxRec===0?'데이터 없음':'부족'}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">
+            <div>
+              <div style="font-size:10px;color:var(--t2);margin-bottom:2px;">실제 적립</div>
+              <div style="font-size:20px;font-weight:700;color:var(--g);">${W(taxRes)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:var(--t2);margin-bottom:2px;">권장 (${taxRate}%)</div>
+              <div style="font-size:20px;font-weight:700;color:var(--pu);">${W(taxRec)}</div>
+            </div>
+          </div>
+          <div class="pb" style="height:7px;border-radius:4px;">
+            <div class="pf" style="width:${taxRec>0?Math.min(100,Math.round(taxRes/taxRec*100)):0}%;background:${taxRes>=taxRec&&taxRec>0?'var(--g)':'var(--w)'};border-radius:4px;"></div>
+          </div>
+          <div style="text-align:right;margin-top:6px;font-size:11px;color:var(--p);">상세 보기 →</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct ct-sm">월별 수익률</div>
+      <div class="pmg">
+        ${md.map((m,i)=>`
+          <div class="pmc">
+            <div class="pmcl">${m.m}월</div>
+            <div class="pmcv ${profitByMonth[i]===null?'pme':profitByMonth[i]<0?'pmn':''}">
+              ${profitByMonth[i]!==null ? profitByMonth[i]+'%' : '—'}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+`;
+
+  document.getElementById('pc').innerHTML = html;
+
+  requestAnimationFrame(() => {
+    renderTrendChart('chart-trend', md);
+    if (Object.keys(eCatMap).length > 0) renderDonutChart('chart-donut', 'donut-leg', eCatMap);
+
+    if (Object.keys(prjDonutData).length > 0) renderDonutChart('chart-prj-donut', 'prj-donut-leg', prjDonutData);
+    // AI 요약 비동기 로딩
+    fetchAISummary();
+  });
+}
+
+/* ================================================
+   TRANSACTIONS PAGE
+   ================================================ */
+function renderTransactions() {
+  let txs = txForYear(SEL_YEAR);
+  if (SEL_MONTH) txs = txs.filter(t => new Date(t.date).getMonth()+1 === SEL_MONTH);
+  if (TX_FILTER === 'income')   txs = txs.filter(t => t.type === 'income');
+  if (TX_FILTER === 'expense')  txs = txs.filter(t => t.type === 'expense' && !t.personal);
+  if (TX_FILTER === 'personal') txs = txs.filter(t => t.type === 'expense' && t.personal);
+  txs = [...txs].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  // stats based on full year (unfiltered by TX_FILTER)
+  const allYr = txForYear(SEL_YEAR).filter(t => !SEL_MONTH || new Date(t.date).getMonth()+1 === SEL_MONTH);
+  const tInc  = incSum(allYr);
+  const tBizExp = allYr.filter(t=>t.type==='expense'&&!t.personal).reduce((s,t)=>s+(t.amount||0),0);
+  const tPerExp = allYr.filter(t=>t.type==='expense'&&t.personal).reduce((s,t)=>s+(t.amount||0),0);
+  const tNet  = tInc - tBizExp;
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l">
+        <h2>수입/지출 내역</h2>
+        <p>업무 관련 수입 및 지출을 기록합니다.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${D.profile.receiptFolderUrl ? `<a href="${ESC(D.profile.receiptFolderUrl)}" target="_blank" class="btn btn-s" title="영수증 폴더 열기">${ICO.receipt} 영수증 폴더</a>` : ''}
+        <button class="btn btn-p" onclick="openTxModal(null)">${ICO.edit} 내역 추가</button>
+      </div>
+    </div>
+
+    <div class="card mb14">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div class="fb">
+          <span class="ft ${TX_FILTER==='all'?'active':''}"      onclick="setTxFilter('all')">전체</span>
+          <span class="ft ${TX_FILTER==='income'?'active':''}"   onclick="setTxFilter('income')">수입</span>
+          <span class="ft ${TX_FILTER==='expense'?'active':''}"  onclick="setTxFilter('expense')">💼 업무지출</span>
+          <span class="ft ${TX_FILTER==='personal'?'active':''}" onclick="setTxFilter('personal')">🏠 개인지출</span>
+        </div>
+        <select class="fc" style="width:auto;padding:5px 10px;font-size:12px;" onchange="setTxMonth(+this.value)">
+          <option value="0" ${!SEL_MONTH?'selected':''}>전체 월</option>
+          ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}" ${SEL_MONTH===m?'selected':''}>${m}월</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid var(--bd2);padding-top:12px;">
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;">수입</div>
+          <div style="font-size:17px;font-weight:700;color:var(--p);">${W(tInc)}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;">💼 업무지출</div>
+          <div style="font-size:17px;font-weight:700;color:var(--r);">${W(tBizExp)}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;">🏠 개인지출</div>
+          <div style="font-size:17px;font-weight:700;color:var(--w);">${W(tPerExp)}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--t2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;">순수입 (업무기준)</div>
+          <div style="font-size:17px;font-weight:700;color:${tNet>=0?'var(--g)':'var(--r)'};">${W(tNet)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct ct-sm">거래 내역 (${txs.length}건)</div>
+      ${txs.length === 0
+        ? `<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><p>해당 조건의 거래 내역이 없습니다.</p><p class="es-hint">상단 '내역 추가' 버튼을 눌러 추가하세요.</p></div>`
+        : `<div class="tw"><table>
+            <thead><tr>
+              <th>날짜</th><th>구분</th><th>내용</th><th>프로젝트</th><th>카테고리</th>
+              <th style="text-align:right;">금액</th><th>상태</th><th>메모</th><th></th>
+            </tr></thead>
+            <tbody>${txs.map(t => {
+              const proj = D.projects.find(p => p.id === t.project);
+              const st = TXSTAT[t.status] || TXSTAT.completed;
+              const isPersonal = t.type==='expense' && t.personal;
+              const expColor = isPersonal ? 'var(--w)' : 'var(--r)';
+              return `<tr style="${isPersonal?'background:#FFFBF0;':''}">
+                <td style="white-space:nowrap;font-size:12px;color:var(--t2);">${FDF(t.date)}</td>
+                <td>
+                  <span style="font-size:11px;font-weight:600;color:${t.type==='income'?'var(--g)':expColor};">
+                    ${t.type==='income'?'수입':isPersonal?'🏠 개인':'💼 업무'}
+                  </span>
+                </td>
+                <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ESC(t.name||'—')}</td>
+                <td style="font-size:12px;color:var(--t2);">${proj ? ESC(proj.name) : '—'}</td>
+                <td><span class="bdg bg" style="font-size:10px;">${ESC(t.category||'—')}</span></td>
+                <td style="text-align:right;font-weight:600;color:${t.type==='income'?'var(--p)':expColor};">${t.type==='expense'?'−':''}${W(t.amount)}</td>
+                <td><span class="bdg ${st.c}">${st.l}</span></td>
+                <td style="font-size:12px;color:var(--t2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ESC(t.memo||'—')}</td>
+                <td>
+                  <div style="display:flex;gap:2px;">
+                    <button class="ib" onclick="openTxModal('${t.id}')" title="수정">${ICO.edit}</button>
+                    <button class="ib ibd" onclick="deleteTx('${t.id}')" title="삭제">${ICO.trash}</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>`}
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+}
+
+function setTxFilter(f) { TX_FILTER = f; renderTransactions(); }
+function setTxMonth(m)  { SEL_MONTH = m || null; renderTransactions(); }
+
+/* ================================================
+   FIXED COSTS PAGE
+   ================================================ */
+function renderFixedCosts() {
+  const active = D.fixedCosts.filter(f => f.active);
+  const fixedTotal = active.reduce((s,f) => s+(f.amount||0), 0);
+  const allTotal   = D.fixedCosts.reduce((s,f) => s+(f.amount||0), 0);
+  const md = monthlyData(SEL_YEAR);
+  const withIncome = md.filter(m => m.income > 0);
+  const avgInc = withIncome.length > 0 ? withIncome.reduce((s,m) => s+m.income, 0) / withIncome.length : 0;
+  const pct = avgInc > 0 ? Math.round(fixedTotal/avgInc*100) : 0;
+
+  const catMap = {};
+  active.forEach(f => { const c=f.category||'기타'; catMap[c]=(catMap[c]||0)+(f.amount||0); });
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>고정비 관리</h2><p>매달 반복되는 업무 비용을 관리합니다.</p></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-s" onclick="recordFixedCosts()" title="활성 고정비를 이번 달 지출로 일괄 등록">${ICO.repeat} 이번 달 일괄 기록</button>
+        <button class="btn btn-p" onclick="openFixedModal(null)">${ICO.edit} 고정비 추가</button>
+      </div>
+    </div>
+    <div class="stat-grid mb20">
+      <div class="sc">
+        <div class="slbl">월 고정비 합계</div>
+        <div class="sval vr">${W(fixedTotal)}</div>
+        <div class="ssub">활성 ${active.length}개 항목</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">수입 대비 비율</div>
+        <div class="sval" style="color:${pct>30?'var(--r)':pct>20?'var(--w)':'var(--g)'};">${pct}%</div>
+        <div class="ssub">월 평균 수입 기준</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">활성 항목</div>
+        <div class="sval">${active.length}개</div>
+        <div class="ssub">전체 ${D.fixedCosts.length}개</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">연간 예상</div>
+        <div class="sval">${W(fixedTotal*12)}</div>
+        <div class="ssub">활성 × 12개월</div>
+      </div>
+    </div>
+    <div class="g21">
+      <div class="card">
+        <div class="ct ct-sm">고정비 목록</div>
+        ${D.fixedCosts.length === 0
+          ? `<div class="es"><p>등록된 고정비가 없습니다.</p><p class="es-hint">상단 '고정비 추가' 버튼을 눌러 추가하세요.</p></div>`
+          : `<div class="tw"><table>
+              <thead><tr><th>항목명</th><th>카테고리</th><th>월 금액</th><th>메모</th><th>활성</th><th></th></tr></thead>
+              <tbody>${D.fixedCosts.map(f => `
+                <tr style="${!f.active?'opacity:.5':''}">
+                  <td style="font-weight:500;">${ESC(f.name)}</td>
+                  <td><span class="bdg bg" style="font-size:10px;">${ESC(f.category||'기타')}</span></td>
+                  <td style="font-weight:600;color:var(--r);">${W(f.amount)}</td>
+                  <td style="font-size:12px;color:var(--t2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ESC(f.memo||'—')}</td>
+                  <td>
+                    <label class="tog">
+                      <input type="checkbox" ${f.active?'checked':''} onchange="toggleFixed('${f.id}',this.checked)">
+                      <span class="tsl"></span>
+                    </label>
+                  </td>
+                  <td>
+                    <div style="display:flex;gap:2px;">
+                      <button class="ib" onclick="openFixedModal('${f.id}')" title="수정">${ICO.edit}</button>
+                      <button class="ib ibd" onclick="deleteFixed('${f.id}')" title="삭제">${ICO.trash}</button>
+                    </div>
+                  </td>
+                </tr>`).join('')}
+              </tbody></table></div>`}
+        ${pct > 25 ? `<div style="margin-top:12px;padding:10px 12px;background:var(--wbg);border-radius:var(--r8);font-size:12px;color:var(--w);">⚠️ 고정비가 평균 수입의 ${pct}%입니다. 25% 초과 시 검토를 권장합니다.</div>` : ''}
+      </div>
+      <div class="card">
+        <div class="ct ct-sm">카테고리 분포</div>
+        ${Object.keys(catMap).length === 0
+          ? `<div class="es"><p>활성 고정비 없음</p></div>`
+          : `<div style="height:160px;margin-bottom:10px;"><canvas id="chart-fixed-donut"></canvas></div><div id="fixed-donut-leg" style="font-size:11px;"></div>`}
+      </div>
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+  if (Object.keys(catMap).length > 0) {
+    requestAnimationFrame(() => renderDonutChart('chart-fixed-donut', 'fixed-donut-leg', catMap));
+  }
+}
+
+function toggleFixed(id, v) {
+  const f = D.fixedCosts.find(f => f.id === id);
+  if (f) { f.active = v; saveD(); showToast(v ? '활성화됐습니다' : '비활성화됐습니다'); }
+}
+
+/* ================================================
+   PROJECTS PAGE
+   ================================================ */
+function renderProjects() {
+  const byS = {
+    active:   D.projects.filter(p => p.status==='active'),
+    pending:  D.projects.filter(p => p.status==='pending'),
+    completed:D.projects.filter(p => p.status==='completed'),
+    cancelled:D.projects.filter(p => p.status==='cancelled'),
+  };
+  const totalC = D.projects.reduce((s,p)=>s+(p.contractAmount||0),0);
+
+  // 월별 수입 분석 데이터
+  const prjAnalysis = D.projects.map(p => {
+    const monthly = Array.from({length:12},(_,i)=>{
+      const m=i+1;
+      return txForMonth(SEL_YEAR,m).filter(t=>t.type==='income'&&t.project===p.id).reduce((s,t)=>s+(t.amount||0),0);
+    });
+    const yearTotal = monthly.reduce((s,v)=>s+v,0);
+    return {...p, monthly, yearTotal};
+  }).filter(p=>p.yearTotal>0||p.contractAmount>0);
+  const grandTotal = prjAnalysis.reduce((s,p)=>s+p.yearTotal,0)||1;
+  const maxMonthly = Math.max(...prjAnalysis.flatMap(p=>p.monthly), 1);
+
+  const analysisHtml = prjAnalysis.length === 0
+    ? ''
+    : `<div class="card mb20">
+        <div class="ct ct-sm">프로젝트별 수입 분석 (${SEL_YEAR}년)</div>
+        <div class="tw">
+        <table style="min-width:900px;">
+          <thead><tr>
+            <th style="min-width:120px;">프로젝트</th>
+            <th style="min-width:70px;">상태</th>
+            ${Array.from({length:12},(_,i)=>`<th style="text-align:right;min-width:54px;">${i+1}월</th>`).join('')}
+            <th style="text-align:right;min-width:90px;">연 합계</th>
+            <th style="text-align:right;min-width:52px;">비중</th>
+          </tr></thead>
+          <tbody>
+          ${prjAnalysis.map((p,pi)=>`
+            <tr>
+              <td style="font-weight:600;white-space:nowrap;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${CHART_COLORS[pi%CHART_COLORS.length]};display:inline-block;flex-shrink:0;"></span>
+                  ${ESC(p.name)}
+                </div>
+              </td>
+              <td><span class="bdg ${PSTAT[p.status]?.c||'bg'}">${PSTAT[p.status]?.l||p.status}</span></td>
+              ${p.monthly.map(v=>`
+                <td style="text-align:right;">
+                  ${v>0?`<span style="font-size:12px;font-weight:600;color:var(--p);">${W(v)}</span>`:'<span style="color:var(--t3);font-size:12px;">—</span>'}
+                </td>`).join('')}
+              <td style="text-align:right;font-weight:700;color:var(--p);">${W(p.yearTotal)}</td>
+              <td style="text-align:right;">
+                <div style="display:flex;align-items:center;gap:4px;justify-content:flex-end;">
+                  <div class="pb" style="width:36px;height:5px;"><div class="pf" style="width:${Math.round(p.yearTotal/grandTotal*100)}%;background:${CHART_COLORS[pi%CHART_COLORS.length]};"></div></div>
+                  <span style="font-size:11px;font-weight:600;color:var(--t2);white-space:nowrap;">${Math.round(p.yearTotal/grandTotal*100)}%</span>
+                </div>
+              </td>
+            </tr>`).join('')}
+          ${prjAnalysis.some(p=>p.yearTotal>0)?`
+          <tr style="background:#FAFAFA;font-weight:700;">
+            <td colspan="2" style="font-size:12px;color:var(--t2);">합계</td>
+            ${Array.from({length:12},(_,i)=>{
+              const mTotal = prjAnalysis.reduce((s,p)=>s+p.monthly[i],0);
+              return `<td style="text-align:right;font-size:12px;color:var(--t2);">${mTotal>0?W(mTotal):'—'}</td>`;
+            }).join('')}
+            <td style="text-align:right;color:var(--p);">${W(prjAnalysis.reduce((s,p)=>s+p.yearTotal,0))}</td>
+            <td style="text-align:right;font-size:11px;color:var(--t3);">100%</td>
+          </tr>`:''}
+          </tbody>
+        </table>
+        </div>
+      </div>`;
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>프로젝트</h2><p>프로젝트별 수입·수익률을 관리합니다.</p></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm ${PROJ_VIEW==='kanban'?'btn-p':'btn-s'}" onclick="setProjView('kanban')">칸반</button>
+        <button class="btn btn-sm ${PROJ_VIEW==='list'?'btn-p':'btn-s'}"   onclick="setProjView('list')">목록</button>
+        <button class="btn btn-p" onclick="openProjModal(null)">${ICO.edit} 추가</button>
+      </div>
+    </div>
+    <div class="stat-grid mb20">
+      <div class="sc"><div class="slbl">진행중</div><div class="sval vb">${byS.active.length}건</div><div class="ssub">${W(byS.active.reduce((s,p)=>s+(p.contractAmount||0),0))}</div></div>
+      <div class="sc"><div class="slbl">입금 대기</div><div class="sval vw">${byS.pending.length}건</div><div class="ssub">${W(byS.pending.reduce((s,p)=>s+(p.contractAmount||0),0))}</div></div>
+      <div class="sc"><div class="slbl">완료</div><div class="sval vg">${byS.completed.length}건</div><div class="ssub">${W(byS.completed.reduce((s,p)=>s+(p.contractAmount||0),0))}</div></div>
+      <div class="sc"><div class="slbl">계약금 합계</div><div class="sval">${W(totalC)}</div><div class="ssub">전체 ${D.projects.length}건</div></div>
+    </div>
+    ${analysisHtml}
+    ${PROJ_VIEW==='kanban' ? renderKanbanHTML(byS) : renderProjListHTML()}`;
+
+  document.getElementById('pc').innerHTML = html;
+}
+
+function renderKanbanHTML(byS) {
+  const cols = ['active','pending','completed'];
+  return `<div class="kb">${cols.map(s => {
+    const st = PSTAT[s], prjs = byS[s];
+    return `<div class="kc">
+      <div class="kch"><span class="bdg ${st.c}">${st.l}</span> ${prjs.length}건</div>
+      ${prjs.length===0 ? `<div style="text-align:center;padding:20px;font-size:12px;color:var(--t3);">없음</div>` : ''}
+      ${prjs.map(p => {
+        const prog = projProgress(p);
+        const net = p.contractAmount&&p.actualCost ? p.contractAmount-p.actualCost : null;
+        const pr  = p.contractAmount&&net ? Math.round(net/p.contractAmount*100) : null;
+        return `<div class="kcard">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px;">
+            <span style="font-size:13px;font-weight:600;">${ESC(p.name)}</span>
+            <div style="display:flex;gap:2px;">
+              <button class="ib" onclick="openProjModal('${p.id}')" title="수정">${ICO.edit}</button>
+              <button class="ib ibd" onclick="deleteProj('${p.id}')" title="삭제">${ICO.trash}</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--t2);margin-bottom:7px;">${ESC(p.client||'—')}</div>
+          <div style="font-size:12px;margin-bottom:5px;">계약금 <strong>${W(p.contractAmount)}</strong>${pr!==null?` | 수익률 <strong style="color:var(--g);">${pr}%</strong>`:''}</div>
+          ${s!=='completed'?`<div style="font-size:11px;color:var(--t2);margin-bottom:4px;">진행률 ${prog}%</div><div class="pb"><div class="pf" style="width:${prog}%;background:var(--p);"></div></div>`:''}
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd2);">
+            <button class="btn btn-s btn-sm" style="font-size:11px;width:100%;" onclick="event.stopPropagation();openTxModalForProject('${p.id}')">💰 수입 기록</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderProjListHTML() {
+  if (!D.projects.length) return `<div class="card"><div class="es"><p>등록된 프로젝트가 없습니다.</p></div></div>`;
+  return `<div class="card"><div class="tw"><table>
+    <thead><tr><th>프로젝트명</th><th>클라이언트</th><th>계약금</th><th>비용</th><th>순익</th><th>수익률</th><th>상태</th><th>진행률</th><th></th></tr></thead>
+    <tbody>${D.projects.map(p => {
+      const net = p.contractAmount&&p.actualCost ? p.contractAmount-p.actualCost : null;
+      const pr  = p.contractAmount&&net ? Math.round(net/p.contractAmount*100) : null;
+      const prog = projProgress(p), st = PSTAT[p.status]||PSTAT.active;
+      return `<tr>
+        <td style="font-weight:600;">${ESC(p.name)}</td>
+        <td style="color:var(--t2);">${ESC(p.client||'—')}</td>
+        <td>${W(p.contractAmount)}</td>
+        <td style="color:var(--r);">${p.actualCost ? W(p.actualCost) : '—'}</td>
+        <td style="color:${net>0?'var(--g)':'var(--r)'};">${net!==null?W(net):'—'}</td>
+        <td style="font-weight:600;color:var(--g);">${pr!==null?pr+'%':'—'}</td>
+        <td><span class="bdg ${st.c}">${st.l}</span></td>
+        <td style="min-width:90px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="pb" style="flex:1;"><div class="pf" style="width:${prog}%;background:var(--p);"></div></div>
+            <span style="font-size:11px;color:var(--t2);">${prog}%</span>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;gap:2px;">
+            <button class="ib" onclick="openProjModal('${p.id}')" title="수정">${ICO.edit}</button>
+            <button class="ib" onclick="openTxModalForProject('${p.id}')" title="수입 기록" style="color:var(--g);">💰</button>
+            <button class="ib ibd" onclick="deleteProj('${p.id}')" title="삭제">${ICO.trash}</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}</tbody></table></div></div>`;
+}
+
+function setProjView(v) { PROJ_VIEW = v; renderProjects(); }
+
+/* ================================================
+   INVOICES PAGE
+   ================================================ */
+function renderInvoices() {
+  let invs = [...D.invoices];
+  if (INV_FILTER !== 'all') invs = invs.filter(i => i.status === INV_FILTER);
+  invs.sort((a,b) => new Date(b.issueDate||0) - new Date(a.issueDate||0));
+
+  const now = new Date();
+  const thisMonthInv = D.invoices.filter(i => {
+    if (!i.issueDate) return false;
+    const d = new Date(i.issueDate);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>인보이스 &amp; 미수금</h2><p>청구서 발행 및 수금 현황을 관리합니다.</p></div>
+      <button class="btn btn-p" onclick="openInvModal(null)">${ICO.file} 인보이스 작성</button>
+    </div>
+    <div class="stat-grid mb20">
+      <div class="sc">
+        <div class="slbl">미수금 총계</div>
+        <div class="sval vb">${W(unpaidInvTotal())}</div>
+        <div class="ssub">${D.invoices.filter(i=>['pending','overdue','issued'].includes(i.status)).length}건</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">연체 금액</div>
+        <div class="sval vr">${W(overdueInvTotal())}</div>
+        <div class="ssub">${D.invoices.filter(i=>i.status==='overdue').length}건</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">이번 달 청구</div>
+        <div class="sval">${W(thisMonthInv.reduce((s,i)=>s+(i.amount||0),0))}</div>
+        <div class="ssub">${thisMonthInv.length}건</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">입금 완료</div>
+        <div class="sval vg">${D.invoices.filter(i=>i.status==='paid').length}건</div>
+        <div class="ssub">전체 ${D.invoices.length}건</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct ct-sm" style="flex-wrap:wrap;gap:8px;">
+        <span>인보이스 목록</span>
+        <div class="fb">
+          ${['all','draft','issued','pending','overdue','paid'].map(s => `
+            <span class="ft ${INV_FILTER===s?'active':''}" onclick="setInvFilter('${s}')">${
+              {all:'전체',draft:'작성전',issued:'발행완료',pending:'입금대기',overdue:'연체',paid:'입금완료'}[s]
+            }</span>`).join('')}
+        </div>
+      </div>
+      ${invs.length === 0
+        ? `<div class="es"><p>해당 상태의 인보이스가 없습니다.</p></div>`
+        : `<div class="tw"><table>
+            <thead><tr><th>청구명</th><th>클라이언트</th><th>금액</th><th>발행일</th><th>지급기한</th><th>D-day</th><th>상태</th><th></th></tr></thead>
+            <tbody>${invs.map(i => {
+              const dd = DDAY(i.dueDate), st = ISTAT[i.status]||ISTAT.draft;
+              const ddStr = dd===null ? '—'
+                : dd < 0  ? `<span style="color:var(--r);font-weight:600;">D+${Math.abs(dd)}</span>`
+                : dd === 0 ? `<span style="color:var(--r);font-weight:600;">오늘!</span>`
+                : `<span style="color:${dd<=5?'var(--w)':'var(--t2)'};">D-${dd}</span>`;
+              return `<tr class="${i.status==='overdue'?'row-overdue':''}">
+                <td style="font-weight:500;">${ESC(i.title||'—')}</td>
+                <td style="color:var(--t2);">${ESC(i.client||'—')}</td>
+                <td style="font-weight:600;">${W(i.amount)}</td>
+                <td style="font-size:12px;color:var(--t2);">${FDF(i.issueDate)}</td>
+                <td style="font-size:12px;color:var(--t2);">${FDF(i.dueDate)}</td>
+                <td>${ddStr}</td>
+                <td><span class="bdg ${st.c}">${st.l}</span>${i.reminder?` <span style="font-size:10px;color:var(--w);">🔔</span>`:''}</td>
+                <td>
+                  <div style="display:flex;gap:2px;">
+                    <button class="ib" onclick="openInvModal('${i.id}')" title="수정">${ICO.edit}</button>
+                    <button class="ib" onclick="printInvoice('${i.id}')" title="PDF 출력" style="color:var(--p);">${ICO.print}</button>
+                    <button class="ib ibd" onclick="deleteInv('${i.id}')" title="삭제">${ICO.trash}</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>`}
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+}
+
+function setInvFilter(f) { INV_FILTER = f; renderInvoices(); }
+
+/* ================================================
+   TAX PAGE
+   ================================================ */
+function renderTax() {
+  const taxRate = D.profile.taxRate || 20;
+  const md = monthlyData(SEL_YEAR);
+  let totalRec = 0, totalRes = 0;
+  const rows = md.map(m => {
+    const net = m.income - m.expense;
+    const rec = net > 0 ? Math.round(net*(taxRate/100)) : 0;
+    const key = YMKEY(SEL_YEAR, m.m);
+    const res = D.taxReserved[key] || 0;
+    totalRec += rec; totalRes += res;
+    return {m:m.m, income:m.income, net, rec, res, diff:res-rec};
+  }).filter(r => r.income > 0 || r.rec > 0);
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>세금 적립</h2><p>세금 적립 현황을 관리합니다.</p></div>
+      <button class="btn btn-s" onclick="openTaxRateModal()">세율 설정 (${taxRate}%)</button>
+    </div>
+    <div class="stat-grid mb20">
+      <div class="sc">
+        <div class="slbl">올해 권장 적립액</div>
+        <div class="sval vpu">${W(totalRec)}</div>
+        <div class="ssub">순수입 × ${taxRate}%</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">실제 적립액</div>
+        <div class="sval vg">${W(totalRes)}</div>
+        <div class="ssub">${totalRes >= totalRec ? '✅ 충족' : '⚠️ 부족'}</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">부족분</div>
+        <div class="sval" style="color:${totalRes>=totalRec?'var(--g)':'var(--r)'};">${W(Math.max(0,totalRec-totalRes))}</div>
+        <div class="ssub">${totalRes>=totalRec?'초과 적립':'추가 필요'}</div>
+      </div>
+      <div class="sc">
+        <div class="slbl">적립률</div>
+        <div class="sval vpu" style="cursor:pointer;" onclick="openTaxRateModal()">${taxRate}%</div>
+        <div class="ssub" style="color:var(--p);cursor:pointer;" onclick="openTaxRateModal()">클릭하여 변경</div>
+      </div>
+    </div>
+    <div class="g21 mb20">
+      <div class="card">
+        <div class="ct ct-sm">월별 세금 적립 현황</div>
+        ${rows.length === 0
+          ? `<div class="es"><p>수입 데이터가 없습니다.</p></div>`
+          : `<div class="tw"><table>
+              <thead><tr><th>월</th><th>순수입</th><th>권장 적립</th><th>실제 적립</th><th>차이</th><th></th></tr></thead>
+              <tbody>${rows.map(r => `
+                <tr>
+                  <td style="font-weight:600;">${r.m}월</td>
+                  <td>${W(r.net)}</td>
+                  <td style="color:var(--pu);">${W(r.rec)}</td>
+                  <td>${W(r.res)}</td>
+                  <td style="color:${r.diff>=0?'var(--g)':'var(--r)'};">${r.diff>=0?'+':''}${W(Math.abs(r.diff))}</td>
+                  <td><button class="btn btn-s btn-sm" onclick="openTaxResModal(${r.m})">기록</button></td>
+                </tr>`).join('')}
+              </tbody></table></div>`}
+      </div>
+      <div class="card">
+        <div class="ct ct-sm">적립 현황 차트</div>
+        <div style="height:240px;"><canvas id="chart-tax-bar"></canvas></div>
+      </div>
+    </div>
+    <div class="g2 mb20">
+      <div class="card" style="background:var(--pubg);border-color:#DDD6FE;">
+        <div style="font-size:13px;color:var(--pu);font-weight:600;margin-bottom:8px;">💡 세금 적립 안내</div>
+        <p style="font-size:12px;color:var(--t2);line-height:1.8;">
+          프리랜서는 종합소득세(5~45%)와 부가가치세(10%)를 납부합니다. 보통 <strong>순수입의 20~30%</strong>를 별도 계좌에 분리 보관하는 것을 권장합니다.
+          현재 세율 <strong>${taxRate}%</strong> 기준 올해 권장 적립액은 <strong style="color:var(--pu);">${W(totalRec)}</strong>입니다.
+          <br>📅 5월 종합소득세 신고 | 11월 중간예납 | 1·7월 부가세 신고
+        </p>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">📄 연간 세금 신고 리포트</div>
+        <p style="font-size:12px;color:var(--t2);margin-bottom:14px;line-height:1.7;">
+          ${SEL_YEAR}년 수입·지출·순익 요약을 종합소득세 신고에 활용할 수 있는 형식으로 출력합니다.
+        </p>
+        <button class="btn btn-p" onclick="printTaxReport(${SEL_YEAR})">${ICO.print} ${SEL_YEAR}년 리포트 출력 / PDF</button>
+      </div>
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+  if (rows.length > 0) {
+    requestAnimationFrame(() => renderTaxBar('chart-tax-bar', rows));
+  }
+}
+
+/* ================================================
+   SETTINGS PAGE
+   ================================================ */
+function renderSettings() {
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>설정</h2><p>앱 설정, 백업 및 복원</p></div>
+    </div>
+    <div class="g2 mb20">
+      <div class="card">
+        <div class="ct ct-sm">프로필 설정</div>
+        <div class="fg"><label class="fl">이름 / 호칭</label><input class="fc" id="s-name" value="${ESC(D.profile.name||'')}" placeholder="프리랜서님"></div>
+        <div class="fg"><label class="fl">세금 적립률 (%)</label><input class="fc" id="s-tax" type="number" min="0" max="100" value="${D.profile.taxRate||20}"></div>
+        <div class="fg">
+          <label class="fl">📁 영수증 폴더 URL</label>
+          <input class="fc" id="s-receipt" type="url" placeholder="https://drive.google.com/drive/folders/..." value="${ESC(D.profile.receiptFolderUrl||'')}">
+          <div style="font-size:11px;color:var(--t2);margin-top:4px;">Google Drive, Dropbox, Notion 등 원하는 링크를 입력하세요.</div>
+        </div>
+        <div class="fg">
+          <label class="fl">🤖 Anthropic API Key <span style="font-size:10px;color:var(--t3);font-weight:400;">(AI 요약 기능용)</span></label>
+          <input class="fc" id="s-apikey" type="password" placeholder="sk-ant-api03-..." value="${ESC(D.profile.apiKey||'')}">
+          <div style="font-size:11px;color:var(--t2);margin-top:4px;line-height:1.6;">
+            <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--p);">console.anthropic.com</a>에서 발급받으세요. 키는 브라우저에만 저장되며 외부로 전송되지 않습니다.
+          </div>
+        </div>
+        <button class="btn btn-p" onclick="saveProfile()">저장</button>
+      </div>
+      <div class="card">
+        <div class="ct ct-sm">샘플 데이터</div>
+        <p style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.7;">앱 기능을 미리 체험할 수 있도록 샘플 데이터를 채웁니다. 기존 데이터가 있으면 추가됩니다.</p>
+        <button class="btn btn-s" onclick="loadSample()">샘플 데이터 채우기</button>
+      </div>
+    </div>
+
+    <div class="card mb20">
+      <div class="ct ct-sm">데이터 백업 &amp; 복원</div>
+      <div class="g3">
+        <div style="padding:16px;border:1px solid var(--bd);border-radius:var(--r8);text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">📥</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">JSON 백업</div>
+          <p style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.6;">모든 데이터를 JSON 파일로 내보냅니다.</p>
+          <button class="btn btn-s" onclick="exportJSON()">JSON 다운로드</button>
+        </div>
+        <div style="padding:16px;border:1px solid var(--bd);border-radius:var(--r8);text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">📤</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">JSON 복원</div>
+          <p style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.6;">JSON 파일에서 데이터를 복원합니다.</p>
+          <button class="btn btn-s" onclick="document.getElementById('json-import').click()">JSON 가져오기</button>
+          <input type="file" id="json-import" accept=".json" style="display:none;" onchange="importJSON(event)">
+        </div>
+        <div style="padding:16px;border:1px solid var(--bd);border-radius:var(--r8);text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">📱</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">QR 코드 내보내기</div>
+          <p style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.6;">QR 코드로 다른 기기에 데이터를 전송합니다. (소량 데이터 권장)</p>
+          <button class="btn btn-s" onclick="showQR()">QR 생성</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb20">
+      <div class="ct ct-sm">🏷️ 커스텀 카테고리 관리</div>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:16px;line-height:1.7;">내역 입력 시 <strong>＋ 직접 입력</strong>으로 추가한 카테고리를 관리합니다.</p>
+      ${['expense','income','fixed'].map(type=>{
+        const labels = {expense:'💼 지출 카테고리',income:'💰 수입 카테고리',fixed:'🔁 고정비 카테고리'};
+        const cats = D.customCats?.[type]||[];
+        return `<div style="margin-bottom:16px;">
+          <div style="font-size:12px;font-weight:600;color:var(--t2);margin-bottom:8px;">${labels[type]}</div>
+          ${cats.length===0
+            ? `<p style="font-size:12px;color:var(--t3);">추가된 커스텀 카테고리 없음</p>`
+            : `<div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${cats.map(cat=>`
+                  <div style="display:flex;align-items:center;gap:4px;background:var(--p50);border:1px solid var(--p100);border-radius:100px;padding:3px 10px;">
+                    <span style="font-size:12px;color:var(--p);">${ESC(cat)}</span>
+                    <button onclick="deleteCustomCat('${type}','${ESC(cat)}')" style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:14px;line-height:1;padding:0 0 0 2px;" title="삭제">×</button>
+                  </div>`).join('')}
+              </div>`}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card" style="border-color:var(--r);">
+      <div class="ct ct-sm" style="color:var(--r);">⚠️ 위험 구역</div>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.7;">모든 데이터를 영구적으로 삭제합니다. <strong>이 작업은 되돌릴 수 없습니다.</strong> 삭제 전 반드시 백업하세요.</p>
+      <button class="btn btn-d" onclick="clearAll()">모든 데이터 삭제</button>
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+}
+
+/* ================================================
+   MODAL SYSTEM
+   ================================================ */
+function openModal(html) {
+  document.getElementById('mct').innerHTML =
+    `<div class="mo-ov" id="mo-ov" onclick="ovClose(event)"><div class="mo">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('mct').innerHTML = ''; }
+function ovClose(e)   { if (e.target.id === 'mo-ov') closeModal(); }
+
+/* ================================================
+   TX MODAL
+   ================================================ */
+function openTxModal(id) {
+  const t = id ? D.transactions.find(x => x.id === id) : null;
+  const isExp = t?.type === 'expense';
+  const isPersonal = t?.personal === true;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${t ? '내역 수정' : '내역 추가'}</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fr">
+        <div class="fg"><label class="fl">날짜</label><input class="fc" id="tx-date" type="date" value="${t?t.date:TODAY()}"></div>
+        <div class="fg">
+          <label class="fl">구분</label>
+          <select class="fc" id="tx-type" onchange="updateTxCats()">
+            <option value="income"  ${!t||t.type==='income' ?'selected':''}>수입</option>
+            <option value="expense" ${isExp?'selected':''}>지출</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">내용</label><input class="fc" id="tx-name" type="text" placeholder="내용을 입력하세요" value="${ESC(t?.name||'')}"></div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">금액 (원)</label>
+          ${miHtml('tx-amount', t?.amount||0, '0')}
+        </div>
+        <div class="fg">
+          <label class="fl">카테고리</label>
+${catSelectHtml('tx-cat', t?.type==='income'?'income':'expense', t?.category||'')}
+        </div>
+      </div>
+      <div class="fg" id="tx-personal-row" style="${isExp?'':'display:none'}">
+        <label class="fl">지출 유형</label>
+        <div style="display:flex;gap:6px;margin-bottom:4px;">
+          <span class="ft ${!isPersonal?'active':''}" id="exp-biz" onclick="setTxExpType(false)" style="cursor:pointer;">💼 업무 관련</span>
+          <span class="ft ${isPersonal?'active':''}"  id="exp-per" onclick="setTxExpType(true)"  style="cursor:pointer;">🏠 개인</span>
+        </div>
+        <input type="hidden" id="tx-personal" value="${isPersonal?'1':'0'}">
+        <div style="font-size:11px;color:var(--t3);">업무 관련만 세금 신고 경비로 인정됩니다.</div>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">프로젝트 연결</label>
+          <select class="fc" id="tx-proj">
+            <option value="">— 없음 —</option>
+            ${D.projects.map(p=>`<option value="${p.id}" ${t?.project===p.id?'selected':''}>${ESC(p.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">상태</label>
+          <select class="fc" id="tx-status">
+            <option value="completed" ${!t||t.status==='completed'?'selected':''}>완료</option>
+            <option value="pending"   ${t?.status==='pending'?'selected':''}>입금 대기</option>
+            <option value="overdue"   ${t?.status==='overdue'?'selected':''}>연체</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">메모</label><textarea class="fc" id="tx-memo" placeholder="메모 (선택사항)">${ESC(t?.memo||'')}</textarea></div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveTx('${id||''}')">저장</button>
+    </div>`);
+}
+
+function setTxExpType(personal) {
+  document.getElementById('tx-personal').value = personal?'1':'0';
+  document.getElementById('exp-biz').className = 'ft'+(personal?'':' active');
+  document.getElementById('exp-per').className = 'ft'+(personal?' active':'');
+}
+
+function updateTxCats() {
+  const type = document.getElementById('tx-type')?.value || 'expense';
+  const row  = document.getElementById('tx-personal-row');
+  // Rebuild the category widget
+  const catWrap = document.getElementById('tx-cat')?.parentElement;
+  if (catWrap) catWrap.innerHTML = catSelectHtml('tx-cat', type==='income'?'income':'expense', '');
+  if (row) row.style.display = type==='expense' ? '' : 'none';
+}
+
+function saveTx(id) {
+  const date     = document.getElementById('tx-date')?.value;
+  const type     = document.getElementById('tx-type')?.value;
+  const name     = document.getElementById('tx-name')?.value.trim();
+  const amount   = parseMoney(document.getElementById('tx-amount')?.value);
+  const type_val = document.getElementById('tx-type')?.value;
+  const cat      = getSelectedCat('tx-cat', type_val==='income'?'income':'expense');
+  const proj     = document.getElementById('tx-proj')?.value;
+  const status   = document.getElementById('tx-status')?.value;
+  const memo     = document.getElementById('tx-memo')?.value.trim();
+  const personal = type==='expense' && document.getElementById('tx-personal')?.value === '1';
+
+  if (!date)             { showToast('날짜를 입력해주세요','err'); return; }
+  if (!amount||amount<=0){ showToast('올바른 금액을 입력해주세요','err'); return; }
+
+  if (id) {
+    const tx = D.transactions.find(t => t.id === id);
+    if (tx) Object.assign(tx, {date,type,name,amount,category:cat,project:proj,status,memo,personal});
+  } else {
+    D.transactions.push({id:GID(),date,type,name,amount,category:cat,project:proj,status,memo,personal});
+  }
+  saveD(); closeModal();
+  if (CUR === 'transactions') renderTransactions();
+  else if (CUR === 'dashboard') renderDashboard();
+  showToast(id ? '수정됐습니다 ✓' : '추가됐습니다 ✓');
+}
+
+function deleteTx(id) {
+  if (!confirm('이 내역을 삭제하시겠습니까?')) return;
+  D.transactions = D.transactions.filter(t => t.id !== id);
+  saveD(); renderTransactions(); showToast('삭제됐습니다');
+}
+
+
+// 활성 고정비를 이번 달 지출로 일괄 등록
+function recordFixedCosts() {
+  const active = D.fixedCosts.filter(f => f.active);
+  if (!active.length) { showToast('활성화된 고정비가 없습니다','err'); return; }
+  const today = TODAY();
+  const ym = today.slice(0,7); // "2025-05"
+  // 이미 이번 달에 고정비 기록된 것 체크 (memo에 고정비ID 포함)
+  const alreadyRecorded = new Set(
+    D.transactions
+      .filter(t => t.date?.startsWith(ym) && t.memo?.startsWith('고정비:'))
+      .map(t => t.memo.split(':')[1])
+  );
+  const toAdd = active.filter(f => !alreadyRecorded.has(f.id));
+  if (!toAdd.length) {
+    showToast(`이번 달 고정비가 이미 모두 기록돼 있습니다`, 'err');
+    return;
+  }
+  if (!confirm(`활성 고정비 ${toAdd.length}건을 이번 달(${ym}) 지출로 등록하시겠습니까?\n총 ${W(toAdd.reduce((s,f)=>s+(f.amount||0),0))}`)) return;
+  toAdd.forEach(f => {
+    D.transactions.push({
+      id: GID(), date: today, type: 'expense',
+      name: f.name, amount: f.amount,
+      category: f.category||'기타', project: '', status: 'completed',
+      memo: '고정비:'+f.id, personal: false,
+    });
+  });
+  saveD();
+  showToast(`${toAdd.length}건의 고정비가 지출로 등록됐습니다 ✓`, 'ok');
+  renderFixedCosts();
+}
+
+// 프로젝트와 연결된 수입 기록 모달 (프로젝트 자동 선택)
+function openTxModalForProject(projectId) {
+  openTxModal(null);
+  // 모달이 렌더된 후 프로젝트·타입·카테고리 자동 설정
+  requestAnimationFrame(() => {
+    const typeEl = document.getElementById('tx-type');
+    const projEl = document.getElementById('tx-proj');
+    const catEl  = document.getElementById('tx-cat');
+    if (typeEl) { typeEl.value = 'income'; updateTxCats(); }
+    if (projEl) projEl.value = projectId;
+    if (catEl)  catEl.value = '개발';
+    // 프로젝트명을 내용란에 자동 채우기
+    const proj = D.projects.find(p => p.id === projectId);
+    const nameEl = document.getElementById('tx-name');
+    if (proj && nameEl && !nameEl.value) nameEl.value = proj.name + ' 수입';
+  });
+}
+
+/* ================================================
+   FIXED COST MODAL
+   ================================================ */
+function openFixedModal(id) {
+  const f = id ? D.fixedCosts.find(x => x.id === id) : null;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${f?'고정비 수정':'고정비 추가'}</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fg"><label class="fl">항목명</label><input class="fc" id="fc-name" placeholder="어도비 Creative Cloud" value="${ESC(f?.name||'')}"></div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">카테고리</label>
+${catSelectHtml('fc-cat', 'fixed', f?.category||'')}
+        </div>
+        <div class="fg"><label class="fl">월 금액 (원)</label>${miHtml('fc-amt', f?.amount||0, '84000')}</div>
+      </div>
+      <div class="fg"><label class="fl">메모</label><input class="fc" id="fc-memo" placeholder="메모 (선택사항)" value="${ESC(f?.memo||'')}"></div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveFixed('${id||''}')">저장</button>
+    </div>`);
+}
+
+function saveFixed(id) {
+  const name   = document.getElementById('fc-name')?.value.trim();
+  const cat    = getSelectedCat('fc-cat', 'fixed');
+  const amount = parseMoney(document.getElementById('fc-amt')?.value);
+  const memo   = document.getElementById('fc-memo')?.value.trim();
+
+  if (!name)  { showToast('항목명을 입력해주세요','err'); return; }
+  if (!amount||isNaN(amount)||amount<=0) { showToast('올바른 금액을 입력해주세요','err'); return; }
+
+  if (id) {
+    const f = D.fixedCosts.find(x => x.id === id);
+    if (f) Object.assign(f, {name,category:cat,amount,memo});
+  } else {
+    D.fixedCosts.push({id:GID(),name,category:cat,amount,active:true,memo});
+  }
+  saveD(); closeModal(); renderFixedCosts(); showToast(id?'수정됐습니다':'추가됐습니다');
+}
+
+function deleteFixed(id) {
+  if (!confirm('이 고정비 항목을 삭제하시겠습니까?')) return;
+  D.fixedCosts = D.fixedCosts.filter(f => f.id !== id);
+  saveD(); renderFixedCosts(); showToast('삭제됐습니다');
+}
+
+/* ================================================
+   PROJECT MODAL
+   ================================================ */
+function openProjModal(id) {
+  const p = id ? D.projects.find(x => x.id === id) : null;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${p?'프로젝트 수정':'프로젝트 추가'}</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fr">
+        <div class="fg"><label class="fl">프로젝트명</label><input class="fc" id="pj-name" placeholder="핀테크 앱 개발" value="${ESC(p?.name||'')}"></div>
+        <div class="fg"><label class="fl">클라이언트</label><input class="fc" id="pj-client" placeholder="클라이언트명" value="${ESC(p?.client||'')}"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">계약금액 (원)</label>${miHtml('pj-contract', p?.contractAmount||0, '3300만')}</div>
+        <div class="fg">
+          <label class="fl">상태</label>
+          <select class="fc" id="pj-status">
+            ${Object.entries(PSTAT).map(([k,v])=>`<option value="${k}" ${p?.status===k?'selected':''}>${v.l}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">예상 비용 (원)</label>${miHtml('pj-estcost', p?.estimatedCost||0, '0')}</div>
+        <div class="fg"><label class="fl">실제 비용 (원)</label>${miHtml('pj-actcost', p?.actualCost||0, '0')}</div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">시작일</label><input class="fc" id="pj-start" type="date" value="${p?.startDate||''}"></div>
+        <div class="fg"><label class="fl">종료일</label><input class="fc" id="pj-end" type="date" value="${p?.endDate||''}"></div>
+      </div>
+      <div class="fg"><label class="fl">메모</label><textarea class="fc" id="pj-memo">${ESC(p?.memo||'')}</textarea></div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveProj('${id||''}')">저장</button>
+    </div>`);
+}
+
+function saveProj(id) {
+  const name         = document.getElementById('pj-name')?.value.trim();
+  const client       = document.getElementById('pj-client')?.value.trim();
+  const contractAmount = parseMoney(document.getElementById('pj-contract')?.value);
+  const status       = document.getElementById('pj-status')?.value;
+  const estimatedCost= parseMoney(document.getElementById('pj-estcost')?.value);
+  const actualCost   = parseMoney(document.getElementById('pj-actcost')?.value);
+  const startDate    = document.getElementById('pj-start')?.value;
+  const endDate      = document.getElementById('pj-end')?.value;
+  const memo         = document.getElementById('pj-memo')?.value.trim();
+
+  if (!name) { showToast('프로젝트명을 입력해주세요','err'); return; }
+
+  if (id) {
+    const p = D.projects.find(x => x.id === id);
+    if (p) Object.assign(p, {name,client,contractAmount,status,estimatedCost,actualCost,startDate,endDate,memo});
+  } else {
+    D.projects.push({id:GID(),name,client,contractAmount,status,estimatedCost,actualCost,startDate,endDate,memo});
+  }
+  saveD(); closeModal(); renderProjects(); showToast(id?'수정됐습니다':'추가됐습니다');
+}
+
+function deleteProj(id) {
+  if (!confirm('이 프로젝트를 삭제하시겠습니까?')) return;
+  D.projects = D.projects.filter(p => p.id !== id);
+  saveD(); renderProjects(); showToast('삭제됐습니다');
+}
+
+/* ================================================
+   INVOICE MODAL
+   ================================================ */
+function openInvModal(id) {
+  const i = id ? D.invoices.find(x => x.id === id) : null;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${i?'인보이스 수정':'인보이스 작성'}</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fr">
+        <div class="fg"><label class="fl">청구명</label><input class="fc" id="iv-title" placeholder="1차 개발비 청구" value="${ESC(i?.title||'')}"></div>
+        <div class="fg"><label class="fl">클라이언트</label><input class="fc" id="iv-client" placeholder="클라이언트명" value="${ESC(i?.client||'')}"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">청구금액 (원)</label>${miHtml('iv-amount', i?.amount||0, '2200000')}</div>
+        <div class="fg">
+          <label class="fl">연결 프로젝트</label>
+          <select class="fc" id="iv-proj">
+            <option value="">— 없음 —</option>
+            ${D.projects.map(p=>`<option value="${p.id}" ${i?.project===p.id?'selected':''}>${ESC(p.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">발행일</label><input class="fc" id="iv-issue" type="date" value="${i?.issueDate||TODAY()}"></div>
+        <div class="fg"><label class="fl">지급기한</label><input class="fc" id="iv-due" type="date" value="${i?.dueDate||''}"></div>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">상태</label>
+          <select class="fc" id="iv-status">
+            ${Object.entries(ISTAT).map(([k,v])=>`<option value="${k}" ${i?.status===k?'selected':''}>${v.l}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">리마인더</label>
+          <select class="fc" id="iv-rem">
+            <option value="0" ${!i?.reminder?'selected':''}>불필요</option>
+            <option value="1" ${i?.reminder?'selected':''}>필요 🔔</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">메모</label><textarea class="fc" id="iv-memo">${ESC(i?.memo||'')}</textarea></div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveInv('${id||''}')">저장</button>
+    </div>`);
+}
+
+function saveInv(id) {
+  const title   = document.getElementById('iv-title')?.value.trim();
+  const client  = document.getElementById('iv-client')?.value.trim();
+  const amount  = parseMoney(document.getElementById('iv-amount')?.value);
+  const project = document.getElementById('iv-proj')?.value;
+  const issueDate=document.getElementById('iv-issue')?.value;
+  const dueDate = document.getElementById('iv-due')?.value;
+  const status  = document.getElementById('iv-status')?.value;
+  const reminder= document.getElementById('iv-rem')?.value === '1';
+  const memo    = document.getElementById('iv-memo')?.value.trim();
+
+  if (!title)  { showToast('청구명을 입력해주세요','err'); return; }
+  if (!amount) { showToast('금액을 입력해주세요','err'); return; }
+
+  if (id) {
+    const inv = D.invoices.find(x => x.id === id);
+    if (inv) Object.assign(inv, {title,client,amount,project,issueDate,dueDate,status,reminder,memo});
+  } else {
+    D.invoices.push({id:GID(),title,client,amount,project,issueDate,dueDate,status,reminder,memo});
+  }
+  saveD(); closeModal(); renderInvoices(); showToast(id?'수정됐습니다':'추가됐습니다');
+}
+
+function deleteInv(id) {
+  if (!confirm('이 인보이스를 삭제하시겠습니까?')) return;
+  D.invoices = D.invoices.filter(i => i.id !== id);
+  saveD(); renderInvoices(); showToast('삭제됐습니다');
+}
+
+/* ================================================
+   INVOICE PRINT
+   ================================================ */
+function printInvoice(id) {
+  const i = D.invoices.find(x => x.id === id);
+  if (!i) return;
+  const proj = D.projects.find(p => p.id === i.project);
+  const w = window.open('','_blank','width=820,height=650');
+  if (!w) { showToast('팝업이 차단됐습니다. 팝업 허용 후 다시 시도하세요','err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>인보이스 — ${i.title}</title>
+  <style>
+    body{font-family:'Apple SD Gothic Neo',sans-serif;padding:48px;color:#111;max-width:680px;margin:0 auto;font-size:14px}
+    .logo{font-size:22px;font-weight:800;color:#2563EB;letter-spacing:-.5px}
+    h1{font-size:32px;font-weight:700;margin:24px 0 4px;letter-spacing:-1px}
+    .inv-no{color:#6B7280;font-size:13px;margin-bottom:32px}
+    .meta{display:flex;justify-content:space-between;margin-bottom:24px;font-size:13px;color:#6B7280}
+    table{width:100%;border-collapse:collapse;margin:24px 0}
+    th,td{padding:12px 14px;border:1px solid #E5E7EB;text-align:left;font-size:13px}
+    th{background:#F9FAFB;font-weight:600}
+    .total-row td{font-size:16px;font-weight:700;color:#2563EB;background:#EFF6FF}
+    .footer{margin-top:40px;padding-top:20px;border-top:1px solid #E5E7EB;font-size:12px;color:#9CA3AF}
+    .print-btn{margin-top:24px;padding:10px 20px;background:#2563EB;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500}
+    @media print{.print-btn{display:none}}
+  </style></head><body>
+  <div class="logo">FreelanceBook</div>
+  <h1>INVOICE</h1>
+  <div class="inv-no">인보이스 번호: INV-${i.id.slice(-8).toUpperCase()}</div>
+  <div class="meta">
+    <div><strong>청구 대상</strong><br>${i.client||'—'}</div>
+    <div style="text-align:right;">
+      발행일: ${FDF(i.issueDate)}<br>
+      지급기한: ${FDF(i.dueDate)}<br>
+      프로젝트: ${proj?proj.name:'—'}
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>내용</th><th style="text-align:right;">금액</th></tr></thead>
+    <tbody>
+      <tr><td>${i.title}${i.memo?`<br><span style="font-size:11px;color:#6B7280;">${i.memo}</span>`:''}</td><td style="text-align:right;">${W(i.amount)}</td></tr>
+    </tbody>
+    <tfoot><tr class="total-row"><td><strong>합계</strong></td><td style="text-align:right;"><strong>${W(i.amount)}</strong></td></tr></tfoot>
+  </table>
+  <div class="footer">${D.profile.name} | 발행일: ${FDF(i.issueDate)}</div>
+  <br><button class="print-btn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ================================================
+   TAX MODALS
+   ================================================ */
+function openTaxRateModal() {
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">세율 설정</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fg">
+        <label class="fl">세금 적립률 (%)</label>
+        <input class="fc" id="tr-rate" type="number" min="0" max="100" value="${D.profile.taxRate||20}">
+        <div style="font-size:12px;color:var(--t2);margin-top:6px;line-height:1.7;">보통 <strong>20~30%</strong>를 권장합니다. 소득이 높을수록 더 높은 세율을 적용하세요.</div>
+      </div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveTaxRate()">저장</button>
+    </div>`);
+}
+
+function saveTaxRate() {
+  const r = parseFloat(document.getElementById('tr-rate')?.value);
+  if (isNaN(r)||r<0||r>100) { showToast('0~100 사이의 값을 입력해주세요','err'); return; }
+  D.profile.taxRate = r;
+  saveD(); closeModal(); renderTax(); showToast('세율이 변경됐습니다');
+}
+
+function openTaxResModal(month) {
+  const key = YMKEY(SEL_YEAR, month);
+  const cur = D.taxReserved[key]||0;
+  const m   = monthlyData(SEL_YEAR)[month-1];
+  const net = m.income - m.expense;
+  const rec = net > 0 ? Math.round(net*(D.profile.taxRate/100)) : 0;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${SEL_YEAR}년 ${month}월 세금 적립 기록</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div style="background:var(--bg);border-radius:var(--r8);padding:12px;margin-bottom:14px;font-size:13px;line-height:1.8;">
+        <div>순수입: <strong>${W(net)}</strong></div>
+        <div>권장 적립액 (${D.profile.taxRate}%): <strong style="color:var(--pu);">${W(rec)}</strong></div>
+      </div>
+      <div class="fg">
+        <label class="fl">실제 적립액 (원)</label>
+        ${miHtml('tr-res', cur, String(rec))}
+      </div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveTaxRes('${key}')">저장</button>
+    </div>`);
+}
+
+function saveTaxRes(key) {
+  const v = parseMoney(document.getElementById('tr-res')?.value)||0;
+  D.taxReserved[key] = v;
+  saveD(); closeModal(); renderTax(); showToast('적립 내역이 기록됐습니다');
+}
+
+/* ================================================
+   SETTINGS ACTIONS
+   ================================================ */
+function saveProfile() {
+  const name    = document.getElementById('s-name')?.value.trim() || '프리랜서님';
+  const taxRate = parseFloat(document.getElementById('s-tax')?.value)||20;
+  const receiptFolderUrl = document.getElementById('s-receipt')?.value.trim() || '';
+  const apiKey = document.getElementById('s-apikey')?.value.trim() || '';
+  D.profile.name = name;
+  D.profile.taxRate = taxRate;
+  D.profile.receiptFolderUrl = receiptFolderUrl;
+  D.profile.apiKey = apiKey;
+  saveD(); showToast('프로필이 저장됐습니다');
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(D,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `freelancebook_backup_${TODAY()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('JSON 파일이 다운로드됐습니다');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.profile && !data.transactions) throw new Error('올바른 FreelanceBook 파일이 아닙니다.');
+      if (!confirm('현재 데이터를 가져온 데이터로 교체하시겠습니까?\n기존 데이터는 사라집니다.')) return;
+      D = {
+        profile:     {...DEFAULT_DATA.profile,...(data.profile||{})},
+        transactions: Array.isArray(data.transactions)?data.transactions:[],
+        fixedCosts:   Array.isArray(data.fixedCosts)?data.fixedCosts:[],
+        projects:     Array.isArray(data.projects)?data.projects:[],
+        invoices:     Array.isArray(data.invoices)?data.invoices:[],
+        taxReserved:  data.taxReserved||{},
+      };
+      saveD(); showToast('데이터가 복원됐습니다','ok'); goTo('dashboard');
+    } catch(err) {
+      showToast('파일 형식 오류: ' + err.message, 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function showQR() {
+  const raw = JSON.stringify(D);
+  const MAX = 1500;
+  if (raw.length > MAX) {
+    openModal(`
+      <div class="mo-h"><span class="mo-t">QR 코드 내보내기</span><button class="mo-x" onclick="closeModal()">×</button></div>
+      <div class="mo-b">
+        <div style="background:var(--wbg);border-radius:var(--r8);padding:14px;margin-bottom:14px;font-size:13px;color:var(--w);line-height:1.7;">
+          ⚠️ 데이터가 너무 커서 QR 코드를 생성할 수 없습니다.<br>
+          현재 크기: <strong>${raw.length.toLocaleString()}자</strong> (최대 ${MAX.toLocaleString()}자)<br>
+          <strong>JSON 다운로드</strong>를 사용하세요.
+        </div>
+        <p style="font-size:13px;color:var(--t2);">QR 코드는 소량 데이터에 적합합니다. 데이터가 많아지면 JSON 백업을 권장합니다.</p>
+      </div>
+      <div class="mo-f">
+        <button class="btn btn-s" onclick="closeModal()">닫기</button>
+        <button class="btn btn-p" onclick="closeModal();exportJSON()">JSON 다운로드</button>
+      </div>`);
+    return;
+  }
+  openModal(`
+    <div class="mo-h"><span class="mo-t">QR 코드 내보내기</span><button class="mo-x" onclick="closeModal()">×</button></div>
+    <div class="mo-b">
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.7;">다른 기기에서 이 QR 코드를 스캔하여 데이터를 가져올 수 있습니다.</p>
+      <div id="qr-ct" style="display:flex;justify-content:center;padding:16px 0;"></div>
+      <p style="font-size:11px;color:var(--t3);text-align:center;margin-top:6px;">데이터 크기: ${raw.length.toLocaleString()}자</p>
+    </div>
+    <div class="mo-f"><button class="btn btn-s" onclick="closeModal()">닫기</button></div>`);
+  setTimeout(() => {
+    const ct = document.getElementById('qr-ct');
+    if (!ct) return;
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(ct, {text:raw, width:200, height:200, correctLevel:QRCode.CorrectLevel.M});
+    } else {
+      ct.innerHTML = '<p style="color:var(--r);font-size:13px;">QR 라이브러리 로드 실패. 인터넷 연결을 확인하세요.</p>';
+    }
+  }, 150);
+}
+
+function deleteCustomCat(type, name) {
+  if (!D.customCats?.[type]) return;
+  D.customCats[type] = D.customCats[type].filter(c => c !== name);
+  saveD();
+  renderSettings();
+  showToast(`'${name}' 카테고리가 삭제됐습니다`);
+}
+
+function clearAll() {
+  if (!confirm('정말로 모든 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) return;
+  if (!confirm('마지막 확인: 모든 데이터가 영구 삭제됩니다. 계속하시겠습니까?')) return;
+  localStorage.removeItem(SK);
+  D = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  showToast('모든 데이터가 삭제됐습니다');
+  goTo('dashboard');
+}
+
+/* ================================================
+   SAMPLE DATA
+   ================================================ */
+function loadSample() {
+  if (!confirm('샘플 데이터를 추가하시겠습니까?')) return;
+  const y = SEL_YEAR;
+  const sp = [
+    {id:'p1',name:'핀테크A 앱 개발',client:'핀테크A',contractAmount:3300000,estimatedCost:500000,actualCost:450000,status:'active',startDate:`${y}-04-01`,endDate:`${y}-06-30`,memo:''},
+    {id:'p2',name:'쇼핑몰 리뉴얼',client:'C쇼핑',contractAmount:2200000,estimatedCost:300000,actualCost:280000,status:'pending',startDate:`${y}-03-01`,endDate:`${y}-04-30`,memo:''},
+    {id:'p3',name:'그로브 리뉴얼',client:'그로브 Inc.',contractAmount:4800000,estimatedCost:600000,actualCost:580000,status:'completed',startDate:`${y}-01-01`,endDate:`${y}-04-30`,memo:''},
+    {id:'p4',name:'B브랜드 브로셔',client:'B브랜드',contractAmount:550000,estimatedCost:80000,actualCost:70000,status:'active',startDate:`${y}-05-01`,endDate:`${y}-05-31`,memo:''},
+  ];
+  const st = [
+    {id:'t1',date:`${y}-05-28`,type:'income',name:'핀테크A 1차 인보이스',amount:2200000,category:'개발',project:'p1',status:'completed',memo:''},
+    {id:'t2',date:`${y}-05-25`,type:'expense',name:'어도비 CC 구독',amount:84000,category:'소프트웨어/구독',project:'',status:'completed',memo:'Creative Cloud All Apps'},
+    {id:'t3',date:`${y}-05-20`,type:'income',name:'그로브 계약금',amount:1900000,category:'디자인',project:'p3',status:'overdue',memo:'잔금 미수령'},
+    {id:'t4',date:`${y}-05-18`,type:'expense',name:'노션 연간 구독',amount:120000,category:'소프트웨어/구독',project:'',status:'completed',memo:''},
+    {id:'t5',date:`${y}-05-15`,type:'income',name:'B브랜드 2차 인보이스',amount:1100000,category:'디자인',project:'p4',status:'completed',memo:''},
+    {id:'t6',date:`${y}-04-25`,type:'income',name:'쇼핑몰 1차 기성금',amount:1300000,category:'개발',project:'p2',status:'completed',memo:''},
+    {id:'t7',date:`${y}-04-15`,type:'expense',name:'피그마 구독',amount:180000,category:'소프트웨어/구독',project:'',status:'completed',memo:'Annual plan'},
+    {id:'t8',date:`${y}-03-20`,type:'income',name:'그로브 1차',amount:2000000,category:'디자인',project:'p3',status:'completed',memo:''},
+    {id:'t9',date:`${y}-03-10`,type:'expense',name:'AWS 서버',amount:85000,category:'서버/도메인',project:'p1',status:'completed',memo:''},
+    {id:'t10',date:`${y}-02-28`,type:'income',name:'강의 수익',amount:1200000,category:'강의/교육',project:'',status:'completed',memo:'인프런 3월'},
+    {id:'t11',date:`${y}-02-15`,type:'expense',name:'세무사 기장료',amount:110000,category:'세무/법무',project:'',status:'completed',memo:''},
+    {id:'t12',date:`${y}-01-15`,type:'income',name:'컨설팅',amount:1500000,category:'기획/컨설팅',project:'',status:'completed',memo:''},
+  ];
+  const sf = [
+    {id:'f1',name:'어도비 CC',category:'소프트웨어/구독',amount:84000,active:true,memo:'Creative Cloud'},
+    {id:'f2',name:'AWS 서버',category:'서버/도메인',amount:85000,active:true,memo:'EC2+RDS'},
+    {id:'f3',name:'통신비',category:'통신비',amount:110000,active:true,memo:'LG U+ 회선'},
+    {id:'f4',name:'피그마',category:'소프트웨어/구독',amount:180000,active:true,memo:'Annual plan'},
+    {id:'f5',name:'세무사 기장료',category:'세무/법무',amount:110000,active:true,memo:'월 기장'},
+  ];
+  const si = [
+    {id:'i1',title:'그로브 잔금 청구',client:'그로브 Inc.',project:'p3',amount:1900000,issueDate:`${y}-05-01`,dueDate:`${y}-05-08`,status:'overdue',reminder:true,memo:'잔금 청구서'},
+    {id:'i2',title:'핀테크A 2차 청구',client:'핀테크A',project:'p1',amount:1100000,issueDate:`${y}-05-20`,dueDate:`${y}-06-05`,status:'pending',reminder:false,memo:''},
+    {id:'i3',title:'쇼핑몰 최종 청구',client:'C쇼핑',project:'p2',amount:800000,issueDate:`${y}-05-10`,dueDate:`${y}-06-15`,status:'issued',reminder:false,memo:''},
+  ];
+
+  const addIfNew = (arr, newItems) => {
+    const ids = new Set(arr.map(x=>x.id));
+    newItems.forEach(x => { if (!ids.has(x.id)) arr.push(x); });
+  };
+  addIfNew(D.projects,     sp);
+  addIfNew(D.transactions, st);
+  addIfNew(D.fixedCosts,   sf);
+  addIfNew(D.invoices,     si);
+
+  saveD(); showToast('샘플 데이터가 추가됐습니다','ok'); goTo('dashboard');
+}
+
+/* ================================================
+   CHART RENDERERS
+   ================================================ */
+// 공통 Y축 단위 포맷 — 소액도 올바르게 표시
+function fmtTick(v) {
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 100000000) return (v/100000000).toFixed(0) + '억';
+  if (a >= 10000000)  return (v/10000000).toFixed(1).replace(/\.0$/,'') + '천만';
+  if (a >= 10000)     return (v/10000).toFixed(0) + '만';
+  if (a >= 1000)      return (v/1000).toFixed(0) + '천';
+  return v.toLocaleString('ko-KR');
+}
+
+function renderTrendChart(canvasId, md) {
+  destroyChart('trend');
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx) return;
+  const nowM = new Date().getMonth(); // 0-indexed
+  CI.trend = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+      datasets: [
+        {
+          label: '수입', data: md.map(m=>m.income),
+          borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.06)',
+          fill: true, tension: 0.35, borderWidth: 2.5,
+          pointRadius: md.map((_,i) => i <= nowM ? 4 : 0),
+          pointBackgroundColor: '#2563EB',
+          segment: {
+            borderDash:  ctx => ctx.p1DataIndex > nowM ? [6,4] : [],
+            borderColor: ctx => ctx.p1DataIndex > nowM ? 'rgba(37,99,235,0.3)' : undefined,
+          }
+        },
+        {
+          label: '지출', data: md.map(m=>m.expense),
+          borderColor: '#DC2626', backgroundColor: 'rgba(220,38,38,0.04)',
+          fill: true, tension: 0.35, borderWidth: 2,
+          pointRadius: md.map((_,i) => i <= nowM ? 4 : 0),
+          pointBackgroundColor: '#DC2626',
+          segment: {
+            borderDash:  ctx => ctx.p1DataIndex > nowM ? [6,4] : [],
+            borderColor: ctx => ctx.p1DataIndex > nowM ? 'rgba(220,38,38,0.3)' : undefined,
+          }
+        },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: {mode:'index', intersect:false},
+      plugins: {
+        legend: {display:false},
+        tooltip: {callbacks:{label:c=>`${c.dataset.label}: ₩${c.raw.toLocaleString('ko-KR')}`}}
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: {color:'rgba(0,0,0,0.04)'},
+          ticks: {
+            callback: v => fmtTick(v),
+            font:{size:11}, color:'#9CA3AF', maxTicksLimit:6,
+          }
+        },
+        x: {grid:{display:false}, ticks:{font:{size:11}, color:'#9CA3AF'}}
+      }
+    }
+  });
+}
+
+function renderDonutChart(canvasId, legendId, data) {
+  const k = canvasId.replace(/[^a-zA-Z0-9]/g,'_');
+  destroyChart(k);
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx) return;
+  const labels = Object.keys(data), values = Object.values(data);
+  const total  = values.reduce((s,v)=>s+v,0);
+  CI[k] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: CHART_COLORS.slice(0,labels.length),
+        borderWidth: 2, borderColor: '#fff', hoverOffset: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '64%',
+      plugins: {
+        legend: {display:false},
+        tooltip: {callbacks:{label:c=>`${c.label}: ₩${c.raw.toLocaleString('ko-KR')} (${Math.round(c.raw/total*100)}%)`}}
+      }
+    }
+  });
+  const leg = document.getElementById(legendId);
+  if (leg) {
+    leg.innerHTML = labels.map((l,i) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="width:8px;height:8px;border-radius:50%;background:${CHART_COLORS[i]};display:inline-block;flex-shrink:0;"></span>
+          <span>${ESC(l)}</span>
+        </div>
+        <span style="font-weight:600;">${Math.round(values[i]/total*100)}%</span>
+      </div>`).join('');
+  }
+}
+
+function renderTaxBar(canvasId, rows) {
+  destroyChart('taxbar');
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx || !rows.length) return;
+  CI.taxbar = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.m+'월'),
+      datasets: [
+        {label:'권장 적립', data:rows.map(r=>r.rec), backgroundColor:'rgba(124,58,237,0.25)', borderColor:'#7C3AED', borderWidth:1, borderRadius:4},
+        {label:'실제 적립', data:rows.map(r=>r.res), backgroundColor:'rgba(22,163,74,0.45)',  borderColor:'#16A34A', borderWidth:1, borderRadius:4},
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {position:'bottom', labels:{usePointStyle:true, font:{size:11}}},
+        tooltip: {callbacks:{label:c=>`${c.dataset.label}: ₩${c.raw.toLocaleString('ko-KR')}`}}
+      },
+      scales: {
+        y: {beginAtZero:true, ticks:{callback:v=>fmtTick(v), font:{size:10}, color:'#9CA3AF'}, grid:{color:'rgba(0,0,0,0.04)'}},
+        x: {ticks:{font:{size:10}, color:'#9CA3AF'}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function renderPrjBarChart(canvasId, prjList, total) {
+  destroyChart('prjbar');
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx || !prjList.length) return;
+
+  CI.prjbar = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: prjList.map(p => p.name.length > 10 ? p.name.slice(0,10)+'…' : p.name),
+      datasets: [{
+        data: prjList.map(p => p.earned),
+        backgroundColor: prjList.map((_,i) => CHART_COLORS[i % CHART_COLORS.length] + 'CC'),
+        borderColor:     prjList.map((_,i) => CHART_COLORS[i % CHART_COLORS.length]),
+        borderWidth: 1.5,
+        borderRadius: 5,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: c => ` ${W(c.raw)}  (${Math.round(c.raw/total*100)}%)`,
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: {
+            callback: v => fmtTick(v),
+            font: { size: 10 }, color: '#9CA3AF', maxTicksLimit: 5,
+          }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { font: { size: 11 }, color: '#374151' }
+        }
+      }
+    }
+  });
+}
+
+function renderMiniLine(canvasId, labels, data) {
+  destroyChart('miniline');
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx) return;
+  CI.miniline = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data, borderColor:'#2563EB', backgroundColor:'rgba(37,99,235,0.08)',
+        fill:true, tension:0.35, borderWidth:2, pointRadius:2,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`₩${c.raw.toLocaleString('ko-KR')}`}}},
+      scales:{
+        y:{beginAtZero:false, ticks:{callback:v=>fmtTick(v), font:{size:10}, color:'#9CA3AF', maxTicksLimit:4}, grid:{color:'rgba(0,0,0,0.04)'}},
+        x:{ticks:{font:{size:10}, color:'#9CA3AF'}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+/* ================================================
+   AI SUMMARY (Claude API)
+   ================================================ */
+async function fetchAISummary() {
+  const card = document.getElementById('ai-summary-body');
+  const btn  = document.getElementById('ai-refresh-btn');
+  if (!card) return;
+
+  // 로딩 상태
+  card.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--t2);">
+    <div class="ai-spin"></div>
+    <span style="font-size:13px;">재무 데이터를 분석하고 있습니다...</span>
+  </div>`;
+  if (btn) btn.disabled = true;
+
+  // 재무 데이터 컨텍스트 구성
+  const now = new Date(), cy = SEL_YEAR, cm = now.getMonth()+1;
+  const ytxs = txForYear(cy);
+  const mtxs = txForMonth(cy, cm);
+  const md   = monthlyData(cy);
+  const mInc = incSum(mtxs), mExp = expSum(mtxs), mNet = mInc - mExp;
+  const tInc = incSum(ytxs), tExp = expSum(ytxs);
+  const fixedTotal = activeFixedTotal();
+  const taxRate = D.profile.taxRate || 20;
+  const odInvs = D.invoices.filter(i => i.status === 'overdue');
+  const pendInvs = D.invoices.filter(i => i.status === 'pending');
+
+  // 월별 수입 요약
+  const monthSummary = md.filter(m => m.income > 0)
+    .map(m => `${m.m}월: 수입 ${W(m.income)}, 지출 ${W(m.expense)}, 순수입 ${W(m.income-m.expense)}`)
+    .join(' / ');
+
+  // 지출 카테고리
+  const catMap = {};
+  ytxs.filter(t => t.type==='expense').forEach(t => { const c=t.category||'기타'; catMap[c]=(catMap[c]||0)+(t.amount||0); });
+  const topExp = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} ${W(v)}`).join(', ');
+
+  // 프로젝트
+  const prjSummary = D.projects.slice(0,5).map(p => {
+    const earned = ytxs.filter(t=>t.type==='income'&&t.project===p.id).reduce((s,t)=>s+(t.amount||0),0);
+    const st = PSTAT[p.status]?.l || p.status;
+    return `${p.name}(${p.client||'—'}, ${st}, 계약 ${W(p.contractAmount)}, 수령 ${W(earned)})`;
+  }).join(' / ');
+
+  const prompt = `당신은 프리랜서 재무 관리 전문가입니다. 아래는 ${cy}년 ${cm}월 기준 프리랜서의 재무 현황입니다. 한국어로 간결하고 실용적인 요약을 작성해주세요.
+
+[연간 현황]
+- 총 수입: ${W(tInc)}, 총 지출(업무): ${W(tExp)}, 순수익: ${W(tInc-tExp)}
+- 수익률: ${tInc>0?Math.round((tInc-tExp)/tInc*100):0}%
+
+[이번 달 (${cm}월)]
+- 수입: ${W(mInc)}, 지출: ${W(mExp)}, 순수입: ${W(mNet)}
+- 월 고정비: ${W(fixedTotal)}, 세율: ${taxRate}%, 세금 적립 권장: ${W(mNet>0?Math.round(mNet*(taxRate/100)):0)}
+
+[월별 수입 흐름]
+${monthSummary || '데이터 없음'}
+
+[주요 지출 카테고리]
+${topExp || '데이터 없음'}
+
+[프로젝트 현황]
+${prjSummary || '프로젝트 없음'}
+
+[미수금 & 연체]
+- 연체: ${odInvs.length}건 합계 ${W(odInvs.reduce((s,i)=>s+(i.amount||0),0))}
+- 입금대기: ${pendInvs.length}건 합계 ${W(pendInvs.reduce((s,i)=>s+(i.amount||0),0))}
+
+다음 형식으로 작성해주세요:
+1. **한 줄 요약** (현재 재무 상태를 한 문장으로)
+2. **잘하고 있는 점** (2-3가지 bullet)
+3. **주의할 점** (2-3가지 bullet, 있을 경우)
+4. **이번 달 액션 아이템** (가장 중요한 것 1-2가지)
+
+각 섹션은 짧고 구체적으로. 숫자와 금액을 적극 활용해주세요.`;
+
+  try {
+    const apiKey = D.profile.apiKey?.trim();
+    if (!apiKey) {
+      card.innerHTML = `
+        <div style="padding:14px;background:var(--p50);border-radius:var(--r8);font-size:13px;color:var(--p);line-height:1.7;">
+          💡 AI 요약을 사용하려면 <strong>설정</strong>에서 Anthropic API 키를 입력해주세요.<br>
+          <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--p);font-weight:600;">console.anthropic.com →</a>에서 무료로 발급받을 수 있습니다.
+        </div>`;
+      if (btn) btn.disabled = false;
+      return;
+    }
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(()=>({}));
+      throw new Error(errData.error?.message || `API 오류 ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || '';
+
+    // 마크다운 → HTML 변환
+    const html = text
+      .split('\n')
+      .map(line => {
+        line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        if (/^#+\s/.test(line)) return `<p style="font-weight:600;margin-top:10px;margin-bottom:4px;">${line.replace(/^#+\s/,'')}</p>`;
+        if (/^[\-\*\•]\s/.test(line)) return `<p style="padding-left:14px;position:relative;">• ${line.replace(/^[\-\*\•]\s/,'')}</p>`;
+        if (/^\d+\.\s/.test(line)) return `<p style="margin-top:12px;"><strong>${line.replace(/^(\d+)\.\s\*\*(.+?)\*\*/, '$1. $2')}</strong></p>`;
+        if (line.trim() === '') return '';
+        return `<p>${line}</p>`;
+      })
+      .filter(Boolean)
+      .join('');
+
+    card.innerHTML = `
+      <div class="ai-text">${html}</div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--p100);font-size:11px;color:var(--t3);display:flex;align-items:center;gap:6px;">
+        <span>✨</span>
+        <span>Claude가 ${cy}년 ${cm}월 기준 데이터를 분석했습니다.</span>
+      </div>`;
+  } catch(e) {
+    card.innerHTML = `
+      <div style="padding:12px;background:var(--rbg);border-radius:var(--r8);font-size:13px;color:var(--r);margin-bottom:8px;">
+        ⚠️ AI 분석을 불러오지 못했습니다. 인터넷 연결을 확인하거나 잠시 후 다시 시도해주세요.
+      </div>
+      <div style="font-size:12px;color:var(--t3);">오류: ${e.message}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ================================================
+   INCOME FORECAST (dashboard widget data helper)
+   ================================================ */
+function calcForecast() {
+  const now = new Date();
+  const y = now.getFullYear(), cm = now.getMonth()+1;
+  const nm = cm === 12 ? 1 : cm+1, ny = cm === 12 ? y+1 : y;
+
+  // Pending/issued invoices due this month
+  const dueThisMonth = D.invoices.filter(i => {
+    if (!['pending','issued'].includes(i.status)||!i.dueDate) return false;
+    const d = new Date(i.dueDate);
+    return d.getFullYear()===y && d.getMonth()+1===cm;
+  }).reduce((s,i)=>s+(i.amount||0),0);
+
+  // Due next month
+  const dueNextMonth = D.invoices.filter(i => {
+    if (!['pending','issued'].includes(i.status)||!i.dueDate) return false;
+    const d = new Date(i.dueDate);
+    return d.getFullYear()===ny && d.getMonth()+1===nm;
+  }).reduce((s,i)=>s+(i.amount||0),0);
+
+  // Active project remaining (contract - already received)
+  const projRemaining = D.projects.filter(p=>p.status==='active').reduce((s,p)=>{
+    const rcv = D.transactions.filter(t=>t.type==='income'&&t.project===p.id).reduce((ss,t)=>ss+(t.amount||0),0);
+    return s + Math.max(0,(p.contractAmount||0)-rcv);
+  },0);
+
+  const totalPending = D.invoices.filter(i=>['pending','issued','overdue'].includes(i.status)).reduce((s,i)=>s+(i.amount||0),0);
+
+  return {dueThisMonth, dueNextMonth, projRemaining, totalPending, cm, nm};
+}
+
+/* ================================================
+   CLIENTS PAGE
+   ================================================ */
+function getClientStats(name) {
+  const projs = D.projects.filter(p=>p.client===name);
+  const invs  = D.invoices.filter(i=>i.client===name);
+  const projIds = new Set(projs.map(p=>p.id));
+  const earned = D.transactions.filter(t=>t.type==='income'&&projIds.has(t.project)).reduce((s,t)=>s+(t.amount||0),0);
+  const unpaid = invs.filter(i=>['pending','issued','overdue'].includes(i.status)).reduce((s,i)=>s+(i.amount||0),0);
+  const overdue= invs.filter(i=>i.status==='overdue').reduce((s,i)=>s+(i.amount||0),0);
+  const lastDate = projs.map(p=>p.endDate||p.startDate).filter(Boolean).sort().reverse()[0] || null;
+  return {projs:projs.length, invs:invs.length, earned, unpaid, overdue, lastDate};
+}
+
+function renderClients() {
+  // Merge stored clients with those derived from projects/invoices
+  const nameSet = new Set();
+  D.projects.forEach(p=>{if(p.client) nameSet.add(p.client);});
+  D.invoices.forEach(i=>{if(i.client) nameSet.add(i.client);});
+  D.clients.forEach(c=>nameSet.add(c.name));
+
+  const allClients = Array.from(nameSet).map(name=>{
+    const stored = D.clients.find(c=>c.name===name)||{};
+    return {name, contact:stored.contact||'', email:stored.email||'', memo:stored.memo||'', id:stored.id||null, ...getClientStats(name)};
+  }).sort((a,b)=>b.earned-a.earned);
+
+  const totalRevenue = allClients.reduce((s,c)=>s+c.earned,0)||1;
+
+  const html = `
+    <div class="ph">
+      <div class="ph-l"><h2>클라이언트 관리</h2><p>클라이언트별 수입·프로젝트 현황</p></div>
+      <button class="btn btn-p" onclick="openClientModal(null)">${ICO.users} 클라이언트 추가</button>
+    </div>
+    <div class="stat-grid mb20">
+      <div class="sc"><div class="slbl">전체 클라이언트</div><div class="sval">${allClients.length}명</div></div>
+      <div class="sc"><div class="slbl">누적 수입</div><div class="sval vb">${W(allClients.reduce((s,c)=>s+c.earned,0))}</div></div>
+      <div class="sc"><div class="slbl">미수금</div><div class="sval vw">${W(allClients.reduce((s,c)=>s+c.unpaid,0))}</div></div>
+      <div class="sc"><div class="slbl">연체</div><div class="sval vr">${W(allClients.reduce((s,c)=>s+c.overdue,0))}</div></div>
+    </div>
+    <div class="card">
+      <div class="ct ct-sm">클라이언트 목록</div>
+      ${allClients.length===0
+        ? `<div class="es"><p>클라이언트 데이터가 없습니다.</p><p class="es-hint">프로젝트나 인보이스에 클라이언트명을 입력하거나 직접 추가하세요.</p></div>`
+        : `<div class="tw"><table>
+            <thead><tr>
+              <th>클라이언트</th><th>연락처</th><th>프로젝트</th>
+              <th style="text-align:right;">총 수입</th><th style="text-align:right;">비중</th>
+              <th style="text-align:right;">미수금</th><th style="text-align:right;">연체</th>
+              <th>마지막 프로젝트</th><th></th>
+            </tr></thead>
+            <tbody>${allClients.map(c=>`
+              <tr>
+                <td>
+                  <div style="font-weight:600;">${ESC(c.name)}</div>
+                  ${c.memo?`<div style="font-size:11px;color:var(--t2);margin-top:2px;">${ESC(c.memo)}</div>`:''}
+                </td>
+                <td style="font-size:12px;color:var(--t2);">${ESC(c.contact||'—')}</td>
+                <td style="text-align:center;">${c.projs}건</td>
+                <td style="text-align:right;font-weight:600;color:var(--p);">${W(c.earned)}</td>
+                <td style="text-align:right;">
+                  <div style="display:flex;align-items:center;gap:5px;justify-content:flex-end;">
+                    <div class="pb" style="width:40px;"><div class="pf" style="width:${Math.round(c.earned/totalRevenue*100)}%;background:var(--p);"></div></div>
+                    <span style="font-size:11px;color:var(--t2);">${Math.round(c.earned/totalRevenue*100)}%</span>
+                  </div>
+                </td>
+                <td style="text-align:right;color:${c.unpaid>0?'var(--w)':'var(--t2)'};">${c.unpaid>0?W(c.unpaid):'—'}</td>
+                <td style="text-align:right;color:${c.overdue>0?'var(--r)':'var(--t2)'};">${c.overdue>0?W(c.overdue):'—'}</td>
+                <td style="font-size:12px;color:var(--t2);">${c.lastDate?FDF(c.lastDate):'—'}</td>
+                <td>
+                  <div style="display:flex;gap:2px;">
+                    <button class="ib" onclick="openClientModal('${ESC(c.name)}')" title="편집">${ICO.edit}</button>
+                    ${c.id?`<button class="ib ibd" onclick="deleteClient('${c.id}')" title="삭제">${ICO.trash}</button>`:''}
+                  </div>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>`}
+    </div>`;
+
+  document.getElementById('pc').innerHTML = html;
+}
+
+function openClientModal(name) {
+  const c = name ? D.clients.find(x=>x.name===name) : null;
+  openModal(`
+    <div class="mo-h">
+      <span class="mo-t">${c?'클라이언트 편집':'클라이언트 추가'}</span>
+      <button class="mo-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="mo-b">
+      <div class="fg"><label class="fl">클라이언트명</label><input class="fc" id="cl-name" placeholder="회사명 또는 담당자명" value="${ESC(c?.name||name||'')}"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">담당자</label><input class="fc" id="cl-contact" placeholder="홍길동" value="${ESC(c?.contact||'')}"></div>
+        <div class="fg"><label class="fl">이메일</label><input class="fc" id="cl-email" type="email" placeholder="email@company.com" value="${ESC(c?.email||'')}"></div>
+      </div>
+      <div class="fg"><label class="fl">메모</label><textarea class="fc" id="cl-memo" placeholder="계약 조건, 성향, 주의사항 등">${ESC(c?.memo||'')}</textarea></div>
+    </div>
+    <div class="mo-f">
+      <button class="btn btn-s" onclick="closeModal()">취소</button>
+      <button class="btn btn-p" onclick="saveClient('${ESC(c?.id||'')}')">저장</button>
+    </div>`);
+}
+
+function saveClient(id) {
+  const name    = document.getElementById('cl-name')?.value.trim();
+  const contact = document.getElementById('cl-contact')?.value.trim();
+  const email   = document.getElementById('cl-email')?.value.trim();
+  const memo    = document.getElementById('cl-memo')?.value.trim();
+  if (!name) { showToast('클라이언트명을 입력해주세요','err'); return; }
+  if (id) {
+    const c = D.clients.find(x=>x.id===id);
+    if (c) Object.assign(c,{name,contact,email,memo});
+  } else {
+    D.clients.push({id:GID(),name,contact,email,memo});
+  }
+  saveD(); closeModal(); renderClients(); showToast(id?'수정됐습니다':'추가됐습니다');
+}
+
+function deleteClient(id) {
+  if (!confirm('클라이언트 메모를 삭제하시겠습니까?\n(프로젝트·인보이스 데이터는 유지됩니다)')) return;
+  D.clients = D.clients.filter(c=>c.id!==id);
+  saveD(); renderClients(); showToast('삭제됐습니다');
+}
+
+/* ================================================
+   TAX REPORT PDF
+   ================================================ */
+function printTaxReport(year) {
+  const ytxs = txForYear(year);
+  const tInc  = incSum(ytxs), tExp = expSum(ytxs), net = tInc - tExp;
+  const taxRate = D.profile.taxRate||20;
+  const estTax  = net > 0 ? Math.round(net*(taxRate/100)) : 0;
+
+  // Category breakdown
+  const catMap = {};
+  ytxs.filter(t=>t.type==='expense').forEach(t=>{const c=t.category||'기타';catMap[c]=(catMap[c]||0)+(t.amount||0);});
+  const catRows = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+
+  // Monthly income
+  const md = monthlyData(year);
+
+  // Income category breakdown
+  const iCatMap = {};
+  ytxs.filter(t=>t.type==='income').forEach(t=>{const c=t.category||'기타';iCatMap[c]=(iCatMap[c]||0)+(t.amount||0);});
+  const iCatRows = Object.entries(iCatMap).sort((a,b)=>b[1]-a[1]);
+
+  const w = window.open('','_blank','width=900,height=700');
+  if (!w) { showToast('팝업이 차단됐습니다. 팝업 허용 후 다시 시도하세요','err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+  <title>${year}년 세금 신고 리포트 — ${D.profile.name}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;padding:40px;color:#111;font-size:13px;line-height:1.6;max-width:800px;margin:0 auto}
+    h1{font-size:24px;font-weight:800;color:#2563EB;margin-bottom:4px;letter-spacing:-.5px}
+    .sub{color:#6B7280;font-size:13px;margin-bottom:32px}
+    h2{font-size:15px;font-weight:700;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid #E5E7EB}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+    .scard{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:14px}
+    .scard .l{font-size:11px;color:#6B7280;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+    .scard .v{font-size:18px;font-weight:700}
+    .blue{color:#2563EB}.green{color:#16A34A}.red{color:#DC2626}.purple{color:#7C3AED}
+    table{width:100%;border-collapse:collapse;margin-bottom:8px}
+    th{background:#F9FAFB;padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:#6B7280;border-bottom:1px solid #E5E7EB;text-transform:uppercase}
+    td{padding:8px 12px;border-bottom:1px solid #F3F4F6;font-size:13px}
+    tr:last-child td{border-bottom:none}
+    .ra{text-align:right}
+    .total-row td{font-weight:700;background:#F0FDF4;color:#16A34A}
+    .tax-box{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:8px;padding:16px;margin-top:8px}
+    .footer{margin-top:32px;padding-top:16px;border-top:1px solid #E5E7EB;font-size:11px;color:#9CA3AF;display:flex;justify-content:space-between}
+    .print-btn{margin-top:24px;padding:10px 20px;background:#2563EB;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+    @media print{.print-btn{display:none}.no-print{display:none}}
+    .month-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+    .mc{text-align:center;padding:8px 4px;background:#F9FAFB;border-radius:6px;border:1px solid #E5E7EB}
+    .mc .ml{font-size:10px;color:#9CA3AF;margin-bottom:3px}
+    .mc .mv{font-size:11px;font-weight:600;color:#2563EB}
+    .mc .me{font-size:10px;color:#6B7280}
+  </style></head><body>
+  <h1>FreelanceBook</h1>
+  <div class="sub">${year}년 소득 현황 리포트 · ${D.profile.name} · 출력일: ${FDF(TODAY())}</div>
+
+  <h2>📊 연간 요약</h2>
+  <div class="summary-grid">
+    <div class="scard"><div class="l">총 수입</div><div class="v blue">${W(tInc)}</div></div>
+    <div class="scard"><div class="l">업무 지출</div><div class="v red">${W(tExp)}</div></div>
+    <div class="scard"><div class="l">순수익</div><div class="v green">${W(net)}</div></div>
+    <div class="scard"><div class="l">수익률</div><div class="v">${tInc>0?Math.round(net/tInc*100):0}%</div></div>
+  </div>
+
+  <h2>📅 월별 수입 현황</h2>
+  <div class="month-grid">
+    ${md.map(m=>`<div class="mc"><div class="ml">${m.m}월</div><div class="mv">${m.income>0?W(m.income):'—'}</div><div class="me">${m.expense>0?'지출 '+W(m.expense):''}</div></div>`).join('')}
+  </div>
+
+  <h2>💼 수입 유형별 분류</h2>
+  <table>
+    <thead><tr><th>유형</th><th class="ra">금액</th><th class="ra">비중</th></tr></thead>
+    <tbody>
+      ${iCatRows.map(([k,v])=>`<tr><td>${k}</td><td class="ra">${W(v)}</td><td class="ra">${Math.round(v/tInc*100)}%</td></tr>`).join('')}
+      <tr class="total-row"><td>합계</td><td class="ra">${W(tInc)}</td><td class="ra">100%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>🧾 업무 관련 지출 (필요경비)</h2>
+  <table>
+    <thead><tr><th>카테고리</th><th class="ra">금액</th><th class="ra">비중</th></tr></thead>
+    <tbody>
+      ${catRows.length ? catRows.map(([k,v])=>`<tr><td>${k}</td><td class="ra">${W(v)}</td><td class="ra">${tExp>0?Math.round(v/tExp*100):0}%</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#9CA3AF;">지출 내역 없음</td></tr>'}
+      ${catRows.length?`<tr class="total-row"><td>합계</td><td class="ra">${W(tExp)}</td><td class="ra">100%</td></tr>`:''}
+    </tbody>
+  </table>
+
+  <h2>💰 세금 예상</h2>
+  <div class="tax-box">
+    <table>
+      <tr><td>순수익 (과세표준)</td><td class="ra"><strong>${W(net)}</strong></td></tr>
+      <tr><td>적용 세율 (설정값, 참고용)</td><td class="ra">${taxRate}%</td></tr>
+      <tr><td style="font-weight:700;color:#7C3AED;">예상 세금 (참고용)</td><td class="ra" style="font-weight:700;color:#7C3AED;">${W(estTax)}</td></tr>
+    </table>
+    <p style="font-size:11px;color:#9CA3AF;margin-top:10px;">※ 이 금액은 참고용입니다. 실제 세액은 각종 공제·감면에 따라 다릅니다. 세무사 상담을 권장합니다.</p>
+  </div>
+
+  <div class="footer">
+    <span>FreelanceBook · ${year}년 소득 현황</span>
+    <span>${D.profile.name}</span>
+  </div>
+  <br>
+  <button class="print-btn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ================================================
+   CONTEXT-AWARE FAB
+   ================================================ */
+function openFAB() {
+  switch(CUR) {
+    case 'projects':     openProjModal(null);  break;
+    case 'invoices':     openInvModal(null);   break;
+    case 'fixedcosts':   openFixedModal(null); break;
+    case 'tax':          openTaxRateModal();   break;
+    default:             openTxModal(null);    break;  // dashboard, transactions, etc.
+  }
+}
+
+// FAB 아이콘 & 툴팁을 페이지에 맞게 업데이트
+function updateFAB() {
+  const fab = document.getElementById('fab');
+  if (!fab) return;
+  const labels = {
+    projects:   {title:'프로젝트 추가',   icon:'brief'},
+    invoices:   {title:'인보이스 작성',   icon:'file'},
+    fixedcosts: {title:'고정비 추가',     icon:'repeat'},
+    tax:        {title:'세율 설정',       icon:'pct'},
+  };
+  const cfg = labels[CUR] || {title:'내역 추가', icon:'arrows'};
+  fab.title = cfg.title;
+  fab.innerHTML = ICO[cfg.icon] || ICO.arrows;
+  fab.className = CUR === 'settings' ? 'hidden' : '';
+}
+
+/* ================================================
+   KEYBOARD & MISC
+   ================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ================================================
+   INIT
+   ================================================ */
+function init() {
+  loadD();
+  renderSidebar();
+  initYearSel();
+  goTo('dashboard');
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
